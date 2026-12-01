@@ -1,0 +1,20 @@
+[package]
+name = "tzid-eligibility-reference"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = "=23.0.3"
+
+[dev-dependencies]
+soroban-sdk = { version = "=23.0.3", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"
+codegen-units = 1

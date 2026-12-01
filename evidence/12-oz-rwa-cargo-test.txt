@@ -1,0 +1,66 @@
+[toolchain]
+channel = "stable"
+targets = ["wasm32v1-none"]
+components = ["rustfmt", "clippy", "rust-src", "rust-analyzer"]
+test rwa::test::mint_fails_when_identity_verification_fails - should panic ... ok
+test rwa::test::forced_transfer_without_unfreezing_needed ... ok
+test rwa::test::mint_fails_when_recipient_address_frozen - should panic ... ok
+test rwa::test::mint_through_mint_overrides_keeps_rwa_checks - should panic ... ok
+test rwa::test::mint_fails_when_not_compliant - should panic ... ok
+test rwa::test::mint_through_mint_overrides_runs_the_rwa_mint ... ok
+test rwa::test::issuer_can_refuse_muxed_destinations ... ok
+test rwa::test::mint_without_compliance_fails - should panic ... ok
+test rwa::test::mint_tokens ... ok
+test rwa::test::negative_amount_mint_fails - should panic ... ok
+test rwa::test::muxed_destination_cannot_bypass_identity_verification - should panic ... ok
+test rwa::test::muxed_destination_cannot_bypass_freeze - should panic ... ok
+test rwa::test::muxed_ids_do_not_fragment_balance ... ok
+test rwa::test::partial_token_freezing ... ok
+test rwa::test::set_and_get_compliance ... ok
+test rwa::test::recover_balance ... ok
+test rwa::test::recover_balance_with_wrong_recovery_target_fails - should panic ... ok
+test rwa::test::set_and_get_identity_verifier ... ok
+test rwa::test::recover_balance_with_zero_balance_preserves_frozen_address ... ok
+test rwa::test::recover_balance_reports_recovery_kind ... ok
+test rwa::test::recover_balance_without_recovery_target_fails - should panic ... ok
+test rwa::test::recovery_with_zero_balance_returns_false ... ok
+test rwa::test::set_and_get_onchain_id ... ok
+test rwa::test::recover_balance_with_frozen_address ... ok
+test rwa::test::recover_balance_with_frozen_tokens ... ok
+test rwa::test::batch_transfer_verifies_sender_independently_of_size ... ok
+test rwa::test::recover_balance_with_both_frozen_tokens_and_address ... ok
+test rwa::utils::token_binder::test::bind_duplicate_token - should panic ... ok
+test rwa::utils::token_binder::test::bind_single_token ... ok
+test rwa::test::transfer_fails_when_contract_paused - should panic ... ok
+test rwa::utils::token_binder::test::bind_multiple_tokens ... ok
+test rwa::test::transfer_fails_when_from_address_frozen - should panic ... ok
+test rwa::test::transfer_fails_when_to_address_frozen - should panic ... ok
+test rwa::test::transfer_fails_when_insufficient_free_tokens - should panic ... ok
+test rwa::utils::token_binder::test::bind_tokens_already_bound_in_storage_should_panic - should panic ... ok
+test rwa::test::unfreeze_more_than_frozen_fails - should panic ... ok
+test rwa::test::transfer_fails_when_not_compliant - should panic ... ok
+test rwa::utils::token_binder::test::bind_tokens_duplicates_should_panic - should panic ... ok
+test rwa::test::unfreeze_partial_tokens_negative_amount_fails - should panic ... ok
+test rwa::utils::token_binder::test::bind_tokens_exceeding_capacity_panics - should panic ... ok
+test rwa::test::transfer_with_compliance_and_identity_checks ... ok
+test rwa::utils::token_binder::test::linked_tokens_empty ... ok
+test rwa::utils::token_binder::test::linked_token_count_empty ... ok
+test rwa::utils::token_binder::test::is_token_bound_false ... ok
+test rwa::utils::token_binder::test::bind_token_max_tokens_reached - should panic ... ok
+test rwa::utils::token_binder::test::bind_tokens_appends_in_order ... ok
+test rwa::utils::token_binder::test::unbind_nonexistent_token - should panic ... ok
+test rwa::utils::token_binder::test::rebind_after_unbind ... ok
+test rwa::utils::token_binder::test::linked_tokens_multiple ... ok
+test rwa::utils::token_binder::test::bind_tokens_appends_after_existing ... ok
+test rwa::utils::token_binder::test::bind_unbind_all_tokens ... ok
+test rwa::utils::token_binder::test::complex_bind_unbind_sequence ... ok
+test rwa::utils::token_binder::test::unbind_single_token ... ok
+test rwa::utils::token_binder::test::unbind_last_token ... ok
+test rwa::utils::token_binder::test::unbind_middle_token_swap_remove ... ok
+test rwa::utils::token_binder::test::bind_tokens_full_capacity_in_one_call ... ok
+test rwa::compliance::modules::initial_lockup_period::test::on_transfer_recovery_succeeds_when_full_wallets_have_expired ... ok
+
+test result: ok. 442 passed; 0 failed; 0 ignored; 0 measured; 389 filtered out; finished in 9.97s
+
+
+[exited with code 0]

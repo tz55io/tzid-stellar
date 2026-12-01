@@ -1,0 +1,21 @@
+# Rust build output
+target/
+
+# Local environment and keys. Lab identities live in the Stellar CLI config, never here.
+.env
+.env.*
+.stellar/
+*.pem
+*.key
+
+# OS and editor noise
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Scratch logs written by scripts/lab.sh when LOG is not set
+evidence/lab.log
+
+# Binaries fetched from Testnet when checking the evidence
+*-onchain.wasm

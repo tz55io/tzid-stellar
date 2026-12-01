@@ -1,0 +1,23 @@
+[package]
+name = "tzid-rwa-verifier"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = "=28.0.0"
+# OpenZeppelin SEP-57 reference, pinned to the commit the lab was tested against.
+stellar-tokens = { git = "https://github.com/OpenZeppelin/stellar-contracts", rev = "7aa47cd15e022e5924c6be2c3d2615a671f6aa67" }
+
+[dev-dependencies]
+soroban-sdk = { version = "=28.0.0", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+lto = true
+panic = "abort"
+codegen-units = 1

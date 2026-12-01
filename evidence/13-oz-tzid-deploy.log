@@ -1,0 +1,88 @@
+### deploy compliance
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/oz-rwa-compliance.wasm -- --admin GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --manager GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: dea508fdd293cfde88580a852f55369e46b91de3f7555a0383dad2fe30ac08c8
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/dea508fdd293cfde88580a852f55369e46b91de3f7555a0383dad2fe30ac08c8
+ℹ️  Deploying contract using wasm hash 09b39402f7d852133537bb617096b7601815a53dc282ad7d9c787043d7f4fcd4
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: f4c88d5b2251885b777f2616c02846c77c2a6d1ed0561ab22384b795609fe6dd
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f4c88d5b2251885b777f2616c02846c77c2a6d1ed0561ab22384b795609fe6dd
+🔗 https://lab.stellar.org/r/testnet/contract/CDYKJRDETHSV3BINVUTK3N2ONK3BK6RMRISP6RWGDI4YC3RPPHTBBAXY
+✅ Deployed!
+CDYKJRDETHSV3BINVUTK3N2ONK3BK6RMRISP6RWGDI4YC3RPPHTBBAXY
+### deploy tzid-adapter
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/tzid-rwa-verifier.wasm -- --config {"admin":"GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU","tzid":"CDG5TMZJL74BDUJX24HRFAUMGITYH3SRSTT6F7T4UQ72LK4SGRMLALPH","trusted_issuers":["GB75NQ4HLDLZFPQVVQ3ZSR72TUT566HZXXRMCZ2MRXT5LCJMLTQXSDXT"],"scope":"rwa_l42"}
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: ef1a5360821c35ffcaedfa0dc62d95718e47d17485fd61eff9c482c3df958791
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/ef1a5360821c35ffcaedfa0dc62d95718e47d17485fd61eff9c482c3df958791
+ℹ️  Deploying contract using wasm hash 1c466c114c934ea26435ff2976a08907fce1029508d39c9177c3452ebd015f92
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 6ee434d7be271ad2fc58e4cf74996905f768970394b894747fe93984c57b8827
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/6ee434d7be271ad2fc58e4cf74996905f768970394b894747fe93984c57b8827
+🔗 https://lab.stellar.org/r/testnet/contract/CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U
+✅ Deployed!
+CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U
+### deploy probe
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/rwa-probe.wasm
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 429cb5c43bb2848903023e87dc451d89720ef471169c7610989a272dffa46d74
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/429cb5c43bb2848903023e87dc451d89720ef471169c7610989a272dffa46d74
+ℹ️  Deploying contract using wasm hash 52870a1c650ad4747b2ccb91a4e6763422f5a819a3317b4a1a590e0c1674656d
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 2b2f671456b6ae41fea370b2dd2803177373e776b76464746f2caca093f81b9e
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/2b2f671456b6ae41fea370b2dd2803177373e776b76464746f2caca093f81b9e
+🔗 https://lab.stellar.org/r/testnet/contract/CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD
+✅ Deployed!
+CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD
+### deploy oz-rwa-token
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/oz-rwa-token.wasm -- --name TZ55 Lab Lote 42 --symbol TZL42 --admin GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --manager GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --compliance CDYKJRDETHSV3BINVUTK3N2ONK3BK6RMRISP6RWGDI4YC3RPPHTBBAXY --identity_verifier CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 6675abe00b046b32bc6b9883d311546c7c78866a3fe3911b46cab56fed2e2518
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/6675abe00b046b32bc6b9883d311546c7c78866a3fe3911b46cab56fed2e2518
+ℹ️  Deploying contract using wasm hash 37ee14ecf5fdc95d40f595a3893daed66f0ff96dac3e04b8786dbe9aab271652
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 1b21789e39e83697ced25730bdf4c7550d2716e27a7b9e01392770caed8dc43b
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/1b21789e39e83697ced25730bdf4c7550d2716e27a7b9e01392770caed8dc43b
+🔗 https://lab.stellar.org/r/testnet/contract/CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH
+✅ Deployed!
+CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH
+
+### bind token to compliance
+$ stellar contract invoke --network testnet --source lab-operador --id CDYKJRDETHSV3BINVUTK3N2ONK3BK6RMRISP6RWGDI4YC3RPPHTBBAXY --send=yes -- bind_token --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 5d6baa5cfcecef058366be923ad5714e53dd51c96bfd4fa4e5eb6acd80a772ec
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/5d6baa5cfcecef058366be923ad5714e53dd51c96bfd4fa4e5eb6acd80a772ec
+📅 CDYKJRDETHSV3BINVUTK3N2ONK3BK6RMRISP6RWGDI4YC3RPPHTBBAXY - Success - Event: TokenBound (token_bound), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH"
+
+
+### grant manager role to probe
+$ stellar contract invoke --network testnet --source lab-operador --id CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --send=yes -- grant_role --account CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --role manager --caller GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 31a02b06ea4def097aea27b52a89a2ea09dd635b2c4b960702f19964332cd14c
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/31a02b06ea4def097aea27b52a89a2ea09dd635b2c4b960702f19964332cd14c
+📅 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Success - Event: RoleGranted (role_granted), role: "manager", account: "CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD", caller: "GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU"
+

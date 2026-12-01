@@ -1,0 +1,293 @@
+# OZ SEP-57 token + TZID adapter — 2026-11-30T23:01:31Z
+token=CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH adapter=CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U probe=CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD tzid=CDG5TMZJL74BDUJX24HRFAUMGITYH3SRSTT6F7T4UQ72LK4SGRMLALPH compliance=CDYKJRDETHSV3BINVUTK3N2ONK3BK6RMRISP6RWGDI4YC3RPPHTBBAXY
+
+### C1 setup: emissor confiável emite rwa_l42 para Rafael (+30d)
+$ stellar contract invoke --network testnet --source lab-emissor-confiavel --id CDG5TMZJL74BDUJX24HRFAUMGITYH3SRSTT6F7T4UQ72LK4SGRMLALPH --send=yes -- issue --issuer lab-emissor-confiavel --wallet GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --scope rwa_l42 --expiry 1798671691
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e069ddb74aa7c50d517090a8c5dc2f7e33e3c7ab4ddea74b55c39b1ef5c2bb71
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e069ddb74aa7c50d517090a8c5dc2f7e33e3c7ab4ddea74b55c39b1ef5c2bb71
+
+
+### C1 mint 100 para Rafael (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --amount 100
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 393c678c17181fe51c3fb5f1d1a5dcb4e2366f481937cfa4d3ae986f20ec17a5
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/393c678c17181fe51c3fb5f1d1a5dcb4e2366f481937cfa4d3ae986f20ec17a5
+📅 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Success - Event: [{"symbol":"tzid_verified"},{"address":"GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D"}] = {"map":[{"key":{"symbol":"issuer"},"val":{"address":"GB75NQ4HLDLZFPQVVQ3ZSR72TUT566HZXXRMCZ2MRXT5LCJMLTQXSDXT"}},{"key":{"symbol":"scope"},"val":{"symbol":"rwa_l42"}}]}
+📅 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Success - Event: [{"symbol":"mint"},{"address":"GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D"}] = {"map":[{"key":{"symbol":"amount"},"val":{"i128":"100"}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", amount: "100", result: 0
+0
+
+### C2 mint para Bruno sem credencial (esperado 304)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 50
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 83941f23a65c58c930ae6b45549bb35e752b0ab8ec178019a2ad1996c85fe077
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/83941f23a65c58c930ae6b45549bb35e752b0ab8ec178019a2ad1996c85fe077
+📔 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "50", result: 304
+304
+
+### C3 setup: emissor NÃO confiável emite rwa_l42 para Bruno
+$ stellar contract invoke --network testnet --source lab-emissor-falso --id CDG5TMZJL74BDUJX24HRFAUMGITYH3SRSTT6F7T4UQ72LK4SGRMLALPH --send=yes -- issue --issuer lab-emissor-falso --wallet GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --scope rwa_l42 --expiry 1798671711
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 7ea8d0ed13b2bfe31d986c448fbedaf110a38329e6cd6a1bbd81e00579450fe6
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/7ea8d0ed13b2bfe31d986c448fbedaf110a38329e6cd6a1bbd81e00579450fe6
+
+
+### C3 mint para Bruno com credencial de emissor não confiável (esperado 304)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 50
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 9e65f2a770568aebf03bd8dc08ddbdfa05ed5cde19334a07dbe0bfca2e64d0ae
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/9e65f2a770568aebf03bd8dc08ddbdfa05ed5cde19334a07dbe0bfca2e64d0ae
+📔 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "50", result: 304
+304
+
+### C4 setup: emissor confiável emite escopo rwa_l99 para Bruno
+$ stellar contract invoke --network testnet --source lab-emissor-confiavel --id CDG5TMZJL74BDUJX24HRFAUMGITYH3SRSTT6F7T4UQ72LK4SGRMLALPH --send=yes -- issue --issuer lab-emissor-confiavel --wallet GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --scope rwa_l99 --expiry 1798671721
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 128d9d9137f8cc0a9609dd98f9f96dc167b2e2ea21c67df8f33f690f553526c7
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/128d9d9137f8cc0a9609dd98f9f96dc167b2e2ea21c67df8f33f690f553526c7
+
+
+### C4 mint para Bruno com escopo errado (esperado 304)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 50
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 423e6e35d51f2ec309103ca1ad1fb58856a21a8acbebd4525ca1fabead486cdf
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/423e6e35d51f2ec309103ca1ad1fb58856a21a8acbebd4525ca1fabead486cdf
+📔 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "50", result: 304
+304
+C5 expiry=1796079971
+
+### C5 setup: emissor confiável emite rwa_l42 para Bruno (expira em 240 s)
+$ stellar contract invoke --network testnet --source lab-emissor-confiavel --id CDG5TMZJL74BDUJX24HRFAUMGITYH3SRSTT6F7T4UQ72LK4SGRMLALPH --send=yes -- issue --issuer lab-emissor-confiavel --wallet GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --scope rwa_l42 --expiry 1796079971
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 76738920b43a2b0653eca36e67469389da79b588e7ba805bc2d24c4e8a6ff0fe
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/76738920b43a2b0653eca36e67469389da79b588e7ba805bc2d24c4e8a6ff0fe
+
+
+### C5 mint 50 para Bruno (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 50
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 2cb1a57051ee0e109f6a3d07f86b7fc3d497dd2fdf9c48401d5739c84fcdab66
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/2cb1a57051ee0e109f6a3d07f86b7fc3d497dd2fdf9c48401d5739c84fcdab66
+📅 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Success - Event: [{"symbol":"tzid_verified"},{"address":"GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN"}] = {"map":[{"key":{"symbol":"issuer"},"val":{"address":"GB75NQ4HLDLZFPQVVQ3ZSR72TUT566HZXXRMCZ2MRXT5LCJMLTQXSDXT"}},{"key":{"symbol":"scope"},"val":{"symbol":"rwa_l42"}}]}
+📅 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Success - Event: [{"symbol":"mint"},{"address":"GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN"}] = {"map":[{"key":{"symbol":"amount"},"val":{"i128":"50"}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "50", result: 0
+0
+
+### C5 transferência Rafael -> Bruno 10 (esperado sucesso)
+$ stellar contract invoke --network testnet --source lab-rafael --id CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --send=yes -- transfer --from lab-rafael --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 10
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 08d0e55a078afa6780ecfeaa3b867c9f072337013111fb6628b91ed9149e3d6f
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/08d0e55a078afa6780ecfeaa3b867c9f072337013111fb6628b91ed9149e3d6f
+📅 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Success - Event: [{"symbol":"tzid_verified"},{"address":"GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D"}] = {"map":[{"key":{"symbol":"issuer"},"val":{"address":"GB75NQ4HLDLZFPQVVQ3ZSR72TUT566HZXXRMCZ2MRXT5LCJMLTQXSDXT"}},{"key":{"symbol":"scope"},"val":{"symbol":"rwa_l42"}}]}
+📅 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Success - Event: [{"symbol":"tzid_verified"},{"address":"GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN"}] = {"map":[{"key":{"symbol":"issuer"},"val":{"address":"GB75NQ4HLDLZFPQVVQ3ZSR72TUT566HZXXRMCZ2MRXT5LCJMLTQXSDXT"}},{"key":{"symbol":"scope"},"val":{"symbol":"rwa_l42"}}]}
+📅 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Success - Event: Transfer (transfer), from: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "10"
+
+
+### C6 suspende Bruno (evento address_frozen true)
+$ stellar contract invoke --network testnet --source lab-operador --id CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --send=yes -- set_address_frozen --user_address GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --freeze true --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 245159c4cd451d5a0f56996627fa9b08e495d3ca99d1c14b242e44e07d61dcfe
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/245159c4cd451d5a0f56996627fa9b08e495d3ca99d1c14b242e44e07d61dcfe
+📅 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Success - Event: AddressFrozen (address_frozen), user_address: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", is_frozen: true
+
+
+### C6 mint para Bruno suspenso (esperado 302)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 6b97f9190fe36aa34dfab513e167c3218a9de70afe5379dd440f635d16bd9272
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/6b97f9190fe36aa34dfab513e167c3218a9de70afe5379dd440f635d16bd9272
+📔 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":302}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "1", result: 302
+302
+
+### C6 transferência Rafael -> Bruno suspenso (esperado erro #302) [simulação]
+$ stellar contract invoke --network testnet --source lab-rafael --id CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --send=no -- transfer --from lab-rafael --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+❌ error: transaction simulation failed: HostError: Error(Contract, #302)
+
+### C6 Bruno tenta se reativar com o próprio papel (esperado erro de papel) [simulação]
+$ stellar contract invoke --network testnet --source lab-bruno --id CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --send=no -- set_address_frozen --user_address GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --freeze false --operator lab-bruno
+❌ error: transaction simulation failed: HostError: Error(Contract, #2000)
+
+### C6 Bruno tenta se reativar se passando pelo operador (esperado falha de auth no ledger) [build → simulate → sign(envelope: lab-bruno) → send]
+$ stellar contract invoke --network testnet --source lab-bruno --id CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --build-only -- set_address_frozen --user_address GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --freeze false --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU | stellar tx simulate | stellar tx sign --sign-with-key lab-bruno | stellar tx send
+ℹ️  Signing transaction: ef9fd7be0b671b635f0cfef88e33fdd088b45c96b0eab39c2d231d72ffb41dd9
+tx hash: ef9fd7be0b671b635f0cfef88e33fdd088b45c96b0eab39c2d231d72ffb41dd9
+ℹ️  Transaction hash is ef9fd7be0b671b635f0cfef88e33fdd088b45c96b0eab39c2d231d72ffb41dd9
+🔗 https://stellar.expert/explorer/testnet/tx/ef9fd7be0b671b635f0cfef88e33fdd088b45c96b0eab39c2d231d72ffb41dd9
+📔 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"set_address_frozen"},{"error":{"auth":"invalid_action"}}]}
+❌ Error event: [{"symbol":"error"},{"error":{"auth":"invalid_action"}}] = {"vec":[{"string":"failed account authentication with error"},{"address":"GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU"},{"error":{"value":"unexpected_type"}}]}
+❌ Error event: [{"symbol":"error"},{"error":{"auth":"invalid_action"}}] = {"string":"escalating error to VM trap from failed host function call: require_auth"}
+❌ error: transaction submission failed: Some(
+    TransactionResult {
+        fee_charged: 6834,
+        result: TxFailed(
+            VecM(
+                [
+                    OpInner(
+                        InvokeHostFunction(
+                            Trapped,
+                        ),
+                    ),
+                ],
+            ),
+        ),
+        ext: V0,
+    },
+)
+
+### C6 reativa Bruno (evento address_frozen false)
+$ stellar contract invoke --network testnet --source lab-operador --id CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --send=yes -- set_address_frozen --user_address GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --freeze false --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 3e5266f21b75132d8c57ba04fc08b2f5cd4a62b5ef5f508a2e7545eb92896a6c
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3e5266f21b75132d8c57ba04fc08b2f5cd4a62b5ef5f508a2e7545eb92896a6c
+📅 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Success - Event: AddressFrozen (address_frozen), user_address: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", is_frozen: false
+
+
+### C6 mint 1 para Bruno reativado (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: f1a094b6a6ef709b84d2282e31f7d23abb621aa3bf7af6152c21deec9852aa1a
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f1a094b6a6ef709b84d2282e31f7d23abb621aa3bf7af6152c21deec9852aa1a
+📅 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Success - Event: [{"symbol":"tzid_verified"},{"address":"GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN"}] = {"map":[{"key":{"symbol":"issuer"},"val":{"address":"GB75NQ4HLDLZFPQVVQ3ZSR72TUT566HZXXRMCZ2MRXT5LCJMLTQXSDXT"}},{"key":{"symbol":"scope"},"val":{"symbol":"rwa_l42"}}]}
+📅 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Success - Event: [{"symbol":"mint"},{"address":"GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN"}] = {"map":[{"key":{"symbol":"amount"},"val":{"i128":"1"}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "1", result: 0
+0
+C7 aguardando 198s até a expiração
+
+### C7 mint para Bruno após expiração (esperado 304)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: cb06e22d74106adb606145597e0bac51ed03b429632adbed965bb23800a19cb8
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/cb06e22d74106adb606145597e0bac51ed03b429632adbed965bb23800a19cb8
+📔 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "1", result: 304
+304
+
+### C7 transferência Rafael -> Bruno após expiração (esperado erro #304) [simulação]
+$ stellar contract invoke --network testnet --source lab-rafael --id CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --send=no -- transfer --from lab-rafael --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+❌ error: transaction simulation failed: HostError: Error(Contract, #304)
+
+### C8 setup: emissor confiável reemite rwa_l42 para Bruno (+30d)
+$ stellar contract invoke --network testnet --source lab-emissor-confiavel --id CDG5TMZJL74BDUJX24HRFAUMGITYH3SRSTT6F7T4UQ72LK4SGRMLALPH --send=yes -- issue --issuer lab-emissor-confiavel --wallet GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --scope rwa_l42 --expiry 1798671993
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: fe4f70d8354c44949abb96d66a0dcd30c6bd97be477f018cb5957b12ef8cbc49
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/fe4f70d8354c44949abb96d66a0dcd30c6bd97be477f018cb5957b12ef8cbc49
+
+
+### C8 mint 1 para Bruno com credencial reemitida (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 7e730d736e686d38784fbc2af592b109551505b5325a435651b35bcf06bc7049
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/7e730d736e686d38784fbc2af592b109551505b5325a435651b35bcf06bc7049
+📅 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Success - Event: [{"symbol":"tzid_verified"},{"address":"GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN"}] = {"map":[{"key":{"symbol":"issuer"},"val":{"address":"GB75NQ4HLDLZFPQVVQ3ZSR72TUT566HZXXRMCZ2MRXT5LCJMLTQXSDXT"}},{"key":{"symbol":"scope"},"val":{"symbol":"rwa_l42"}}]}
+📅 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Success - Event: [{"symbol":"mint"},{"address":"GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN"}] = {"map":[{"key":{"symbol":"amount"},"val":{"i128":"1"}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "1", result: 0
+0
+
+### C8 emissor confiável revoga a credencial de Bruno
+$ stellar contract invoke --network testnet --source lab-emissor-confiavel --id CDG5TMZJL74BDUJX24HRFAUMGITYH3SRSTT6F7T4UQ72LK4SGRMLALPH --send=yes -- revoke --issuer lab-emissor-confiavel --wallet GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --scope rwa_l42
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 8c72ce412bdd730483aecdd1d5643e4353f567f90d32daa53f49f19de1cba71c
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/8c72ce412bdd730483aecdd1d5643e4353f567f90d32daa53f49f19de1cba71c
+
+
+### C8 mint para Bruno após revogação (esperado 304)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e9d1901bf5b82ca141d8b5c6f75b21720c537dd6a30e036e8f67c41be634c6bb
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e9d1901bf5b82ca141d8b5c6f75b21720c537dd6a30e036e8f67c41be634c6bb
+📔 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "1", result: 304
+304
+
+### C9 Bruno tenta incluir o emissor falso na lista (esperado falha de auth no ledger) [build → simulate → sign(envelope: lab-bruno) → send]
+$ stellar contract invoke --network testnet --source lab-bruno --id CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U --build-only -- set_trusted_issuers --trusted_issuers ["GB75NQ4HLDLZFPQVVQ3ZSR72TUT566HZXXRMCZ2MRXT5LCJMLTQXSDXT","GBNHUWQQUJY4NEJVDVPIGR3WNROHB4RW6X3MNUWLSVCB4OJY4LNSSG5F"] | stellar tx simulate | stellar tx sign --sign-with-key lab-bruno | stellar tx send
+ℹ️  Signing transaction: 204353725ece944751f0a1f2f553af522a43b7b80e9b2aa740134161a825189a
+tx hash: 204353725ece944751f0a1f2f553af522a43b7b80e9b2aa740134161a825189a
+ℹ️  Transaction hash is 204353725ece944751f0a1f2f553af522a43b7b80e9b2aa740134161a825189a
+🔗 https://stellar.expert/explorer/testnet/tx/204353725ece944751f0a1f2f553af522a43b7b80e9b2aa740134161a825189a
+📔 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"set_trusted_issuers"},{"error":{"auth":"invalid_action"}}]}
+❌ Error event: [{"symbol":"error"},{"error":{"auth":"invalid_action"}}] = {"vec":[{"string":"failed account authentication with error"},{"address":"GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU"},{"error":{"value":"unexpected_type"}}]}
+❌ Error event: [{"symbol":"error"},{"error":{"auth":"invalid_action"}}] = {"string":"escalating error to VM trap from failed host function call: require_auth"}
+❌ error: transaction submission failed: Some(
+    TransactionResult {
+        fee_charged: 6310,
+        result: TxFailed(
+            VecM(
+                [
+                    OpInner(
+                        InvokeHostFunction(
+                            Trapped,
+                        ),
+                    ),
+                ],
+            ),
+        ),
+        ext: V0,
+    },
+)
+
+### C9 mint para Bruno após a tentativa (esperado 304)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 0fabb9a9cb44fd23e5ff0d0de3bb04a2946fee58616f3e1036b43a277a7f11f7
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/0fabb9a9cb44fd23e5ff0d0de3bb04a2946fee58616f3e1036b43a277a7f11f7
+📔 CCI73HN3CSZOT6W7X7MLRHNGZXGICZAGC625IALBUVR6ROJDON3HAE2U - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CAYOQADKEDLBE3LVFTFS5QVKZZ533AM5AAPYRPBTM2R3R6QVLXHNLMRH", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "1", result: 304
+304
+--- estado final
+balance GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D = "90"
+is_frozen GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D = false
+balance GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN = "62"
+is_frozen GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN = false
+fim 2026-11-30T23:07:04Z

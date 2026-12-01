@@ -1,0 +1,426 @@
+32f416fe1c6b953ffbe76d37b8213871c9977c74bcb2adaa9b526413a17f3472  evidence/oz-stack/oz_claim_issuer_revocable.wasm
+96c8b23ed3b449bb8422eeadf450da0fc7dbc3d1d5f512a9a740d542cec1c56a  evidence/oz-stack/rwa_claim_topics_and_issuers_example.wasm
+416d66fb1801cdda26187fcfff841c082b745aff0bd8d02558e04588378f17ef  evidence/oz-stack/rwa_identity_example.wasm
+bc773426a7850dca73ca66f86c4454b40ca0faa58480466c1691ae09d8165f86  evidence/oz-stack/rwa_identity_registry_example.wasm
+ddd0308f0f376ea407a45b0a7384a52d2f7cae82530199c3d65f7adca90d1518  evidence/oz-stack/rwa_identity_verifier_example.wasm
+37ee14ecf5fdc95d40f595a3893daed66f0ff96dac3e04b8786dbe9aab271652  evidence/oz-rwa-token.wasm
+09b39402f7d852133537bb617096b7601815a53dc282ad7d9c787043d7f4fcd4  evidence/oz-rwa-compliance.wasm
+wallet A (lab-rafael)=GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D wallet B (lab-rafael-b)=GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 bruno=GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN signer_pub=b59ddbe71249b3813e0524be8d7bf2ac5135a96f236308b21b8b1f693c8a3528
+
+### deploy claim-topics-and-issuers
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/oz-stack/rwa_claim_topics_and_issuers_example.wasm -- --admin GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --manager GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 45dfa2efab748a729b4e762fc0badceb92c254bce137118cd30fb09f1908ab49
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/45dfa2efab748a729b4e762fc0badceb92c254bce137118cd30fb09f1908ab49
+ℹ️  Deploying contract using wasm hash 96c8b23ed3b449bb8422eeadf450da0fc7dbc3d1d5f512a9a740d542cec1c56a
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e3f322a0e192842df4a80ad84afe0570bedf4e872facf618b26b7c3c466d5558
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e3f322a0e192842df4a80ad84afe0570bedf4e872facf618b26b7c3c466d5558
+🔗 https://lab.stellar.org/r/testnet/contract/CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF
+✅ Deployed!
+CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF
+
+### deploy claim-issuer
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/oz-stack/oz_claim_issuer_revocable.wasm -- --owner GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 10fe5d1fbe0b1c0ae5843568b946e72ed469a5638a62bceae7560311c792283b
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/10fe5d1fbe0b1c0ae5843568b946e72ed469a5638a62bceae7560311c792283b
+ℹ️  Deploying contract using wasm hash 32f416fe1c6b953ffbe76d37b8213871c9977c74bcb2adaa9b526413a17f3472
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e9ec39a040b6d3b10417a86d43beb52424d219cf6f9a2b1f6ac46e65b4c49cdf
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e9ec39a040b6d3b10417a86d43beb52424d219cf6f9a2b1f6ac46e65b4c49cdf
+🔗 https://lab.stellar.org/r/testnet/contract/CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN
+✅ Deployed!
+CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN
+
+### deploy identity-rafael
+$ stellar contract deploy --network testnet --source lab-rafael --wasm evidence/oz-stack/rwa_identity_example.wasm -- --owner GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 02c4936585b50626a7bf2851a5c531ec20c28eb7f8455d40c58a6ed8d49a7957
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/02c4936585b50626a7bf2851a5c531ec20c28eb7f8455d40c58a6ed8d49a7957
+ℹ️  Deploying contract using wasm hash 416d66fb1801cdda26187fcfff841c082b745aff0bd8d02558e04588378f17ef
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 3daed03952d83d651b6027247af1a204f45c8a7f11dc5041f32698c7900796b0
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3daed03952d83d651b6027247af1a204f45c8a7f11dc5041f32698c7900796b0
+🔗 https://lab.stellar.org/r/testnet/contract/CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W
+✅ Deployed!
+CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W
+
+### deploy identity-bruno
+$ stellar contract deploy --network testnet --source lab-bruno --wasm evidence/oz-stack/rwa_identity_example.wasm -- --owner GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN
+ℹ️  Uploading contract WASM…
+ℹ️  Skipping install because wasm already installed
+ℹ️  Deploying contract using wasm hash 416d66fb1801cdda26187fcfff841c082b745aff0bd8d02558e04588378f17ef
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 22e47cb48e3a7c449f59537275ee8acea808f61763945b722d78167761fdd835
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/22e47cb48e3a7c449f59537275ee8acea808f61763945b722d78167761fdd835
+🔗 https://lab.stellar.org/r/testnet/contract/CBZ7OUDEKT4ZEULA66O7EJBYYSQXPPETOVISKJEHRSBCKLNSLTH2ZKDR
+✅ Deployed!
+CBZ7OUDEKT4ZEULA66O7EJBYYSQXPPETOVISKJEHRSBCKLNSLTH2ZKDR
+
+### deploy identity-registry
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/oz-stack/rwa_identity_registry_example.wasm -- --admin GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --manager GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 5f75a9a66ce3a9cd2f358613c660bf99c20e6bf9159bf2ea9b422acf7a4b97d4
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/5f75a9a66ce3a9cd2f358613c660bf99c20e6bf9159bf2ea9b422acf7a4b97d4
+ℹ️  Deploying contract using wasm hash bc773426a7850dca73ca66f86c4454b40ca0faa58480466c1691ae09d8165f86
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: acc8bf211633b85d3b11c3a1dd8d7b67f64149618071a305ce0506d64497da9b
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/acc8bf211633b85d3b11c3a1dd8d7b67f64149618071a305ce0506d64497da9b
+🔗 https://lab.stellar.org/r/testnet/contract/CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU
+✅ Deployed!
+CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU
+
+### deploy identity-verifier
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/oz-stack/rwa_identity_verifier_example.wasm -- --admin GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --manager GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --identity_registry_storage CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU --claim_topics_and_issuers CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 37ea518ea688d9dd9444a222c148c4efcabe5bd43635c17878d795c4c67599ac
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/37ea518ea688d9dd9444a222c148c4efcabe5bd43635c17878d795c4c67599ac
+ℹ️  Deploying contract using wasm hash ddd0308f0f376ea407a45b0a7384a52d2f7cae82530199c3d65f7adca90d1518
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: c5e68c5f857cb1c05891d016e65b82982de4d7d436839abb0522fdc22a30d8d7
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/c5e68c5f857cb1c05891d016e65b82982de4d7d436839abb0522fdc22a30d8d7
+🔗 https://lab.stellar.org/r/testnet/contract/CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K
+✅ Deployed!
+CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K
+
+### deploy compliance
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/oz-rwa-compliance.wasm -- --admin GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --manager GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Uploading contract WASM…
+ℹ️  Skipping install because wasm already installed
+ℹ️  Deploying contract using wasm hash 09b39402f7d852133537bb617096b7601815a53dc282ad7d9c787043d7f4fcd4
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 5da9e7fc66f8e73847ee971749d0b7e2223881df7b63757ea026bbc48c781180
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/5da9e7fc66f8e73847ee971749d0b7e2223881df7b63757ea026bbc48c781180
+🔗 https://lab.stellar.org/r/testnet/contract/CACK22OZQDENHTOUUJIZR4GSRIC3HJAZ3QP75EN32IKF65FKM6CUT7NB
+✅ Deployed!
+CACK22OZQDENHTOUUJIZR4GSRIC3HJAZ3QP75EN32IKF65FKM6CUT7NB
+
+### deploy oz-rwa-token
+$ stellar contract deploy --network testnet --source lab-operador --wasm evidence/oz-rwa-token.wasm -- --name TZ55 Lab Participante --symbol TZLP --admin GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --manager GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU --compliance CACK22OZQDENHTOUUJIZR4GSRIC3HJAZ3QP75EN32IKF65FKM6CUT7NB --identity_verifier CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K
+ℹ️  Uploading contract WASM…
+ℹ️  Skipping install because wasm already installed
+ℹ️  Deploying contract using wasm hash 37ee14ecf5fdc95d40f595a3893daed66f0ff96dac3e04b8786dbe9aab271652
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 59188842a0d54bbb71ea18fc1b99fa3514e75436e982644335b96e67fb07767d
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/59188842a0d54bbb71ea18fc1b99fa3514e75436e982644335b96e67fb07767d
+🔗 https://lab.stellar.org/r/testnet/contract/CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67
+✅ Deployed!
+CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67
+
+CTI=CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF
+ISSUER=CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN
+ID_RAFAEL=CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W
+ID_BRUNO=CBZ7OUDEKT4ZEULA66O7EJBYYSQXPPETOVISKJEHRSBCKLNSLTH2ZKDR
+IRS=CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU
+VER=CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K
+PCOMP=CACK22OZQDENHTOUUJIZR4GSRIC3HJAZ3QP75EN32IKF65FKM6CUT7NB
+PTOKEN=CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67
+
+### setup: tópico 1
+$ stellar contract invoke --network testnet --source lab-operador --id CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF --send=yes -- add_claim_topic --claim_topic 1 --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 26d0e4f40f90e86c15b9583ab5c89bae7ecffc551c6e62563ff1935a6c4e3d68
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/26d0e4f40f90e86c15b9583ab5c89bae7ecffc551c6e62563ff1935a6c4e3d68
+📅 CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF - Success - Event: ClaimTopicAdded (claim_topic_added), claim_topic: 1
+
+
+### setup: emissor confiável para o tópico 1
+$ stellar contract invoke --network testnet --source lab-operador --id CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF --send=yes -- add_trusted_issuer --trusted_issuer CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN --claim_topics [1] --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e8cd60eaadce6630f84ad9a2bdaa5f66c56d7423306521921cd94e6aa7328dfa
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e8cd60eaadce6630f84ad9a2bdaa5f66c56d7423306521921cd94e6aa7328dfa
+📅 CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF - Success - Event: TrustedIssuerAdded (trusted_issuer_added), trusted_issuer: "CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN", claim_topics: [1]
+
+
+### setup: chave de assinatura autorizada
+$ stellar contract invoke --network testnet --source lab-operador --id CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN --send=yes -- allow_key --public_key b59ddbe71249b3813e0524be8d7bf2ac5135a96f236308b21b8b1f693c8a3528 --registry CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF --claim_topic 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: fee5a5e0fad6f16654cb391f544a0317a6ed54569ac7859e4b4b8ed06c8282f0
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/fee5a5e0fad6f16654cb391f544a0317a6ed54569ac7859e4b4b8ed06c8282f0
+📅 CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN - Success - Event: KeyAllowed (key_allowed), public_key: "b59ddbe71249b3813e0524be8d7bf2ac5135a96f236308b21b8b1f693c8a3528", registry: "CDQUE2GRXOOOBTFWE47ACU7R4OB3IVHT57WN3Y3FLJOKWVPU6BSNN5YF", scheme: 101, claim_topic: 1
+
+claim data (Rafael)=
+
+### setup: Rafael grava a credencial na própria identidade
+$ stellar contract invoke --network testnet --source lab-rafael --id CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W --send=yes -- add_claim --topic 1 --scheme 101 --issuer CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN --signature --data --uri urn:tz55lab:rafael-kyc
+error: a value is required for '--signature <hex_bytes>' but none was supplied
+
+For more information, try '--help'.
+
+### setup: Bruno grava a credencial na própria identidade
+$ stellar contract invoke --network testnet --source lab-bruno --id CBZ7OUDEKT4ZEULA66O7EJBYYSQXPPETOVISKJEHRSBCKLNSLTH2ZKDR --send=yes -- add_claim --topic 1 --scheme 101 --issuer CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN --signature --data --uri urn:tz55lab:bruno-kyc
+error: a value is required for '--signature <hex_bytes>' but none was supplied
+
+For more information, try '--help'.
+
+### setup: carteira A -> identidade Rafael
+$ stellar contract invoke --network testnet --source lab-operador --id CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU --send=yes -- add_identity --account GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --identity CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W --initial_profiles [{"map":[{"key":{"symbol":"country"},"val":{"vec":[{"symbol":"Individual"},{"vec":[{"symbol":"Residence"},{"u32":76}]}]}},{"key":{"symbol":"metadata"},"val":"void"}]}] --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 0de241c85bbe7ab827e96c8fe601ab708828087dad20a189f7729041aea2846a
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/0de241c85bbe7ab827e96c8fe601ab708828087dad20a189f7729041aea2846a
+📅 CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU - Success - Event: IdentityStored (identity_stored), account: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", identity: "CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W"
+📅 CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU - Success - Event: CountryDataAdded (country_data_added), account: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", country_data: {"country":["Individual",["Residence",76]],"metadata":null}
+
+
+### setup: carteira B -> MESMA identidade Rafael
+$ stellar contract invoke --network testnet --source lab-operador --id CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU --send=yes -- add_identity --account GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 --identity CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W --initial_profiles [{"map":[{"key":{"symbol":"country"},"val":{"vec":[{"symbol":"Individual"},{"vec":[{"symbol":"Residence"},{"u32":76}]}]}},{"key":{"symbol":"metadata"},"val":"void"}]}] --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 1194d2a890ea7c4c7a72c76e33d712ccd6068cae8d07e3b77e5dab1c25a51e3c
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/1194d2a890ea7c4c7a72c76e33d712ccd6068cae8d07e3b77e5dab1c25a51e3c
+📅 CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU - Success - Event: IdentityStored (identity_stored), account: "GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2", identity: "CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W"
+📅 CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU - Success - Event: CountryDataAdded (country_data_added), account: "GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2", country_data: {"country":["Individual",["Residence",76]],"metadata":null}
+
+
+### setup: Bruno -> identidade Bruno
+$ stellar contract invoke --network testnet --source lab-operador --id CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU --send=yes -- add_identity --account GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --identity CBZ7OUDEKT4ZEULA66O7EJBYYSQXPPETOVISKJEHRSBCKLNSLTH2ZKDR --initial_profiles [{"map":[{"key":{"symbol":"country"},"val":{"vec":[{"symbol":"Individual"},{"vec":[{"symbol":"Residence"},{"u32":76}]}]}},{"key":{"symbol":"metadata"},"val":"void"}]}] --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: aa109fba21f6ecd22787f69f5045f169253e004b6ace295715c3a065afcba426
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/aa109fba21f6ecd22787f69f5045f169253e004b6ace295715c3a065afcba426
+📅 CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU - Success - Event: IdentityStored (identity_stored), account: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", identity: "CBZ7OUDEKT4ZEULA66O7EJBYYSQXPPETOVISKJEHRSBCKLNSLTH2ZKDR"
+📅 CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU - Success - Event: CountryDataAdded (country_data_added), account: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", country_data: {"country":["Individual",["Residence",76]],"metadata":null}
+
+
+### setup: vincula token ao registro
+$ stellar contract invoke --network testnet --source lab-operador --id CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU --send=yes -- bind_token --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 39476fb566bffb693ead8164ed83573394debcdb6d925aafcdeb0229c532485a
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/39476fb566bffb693ead8164ed83573394debcdb6d925aafcdeb0229c532485a
+📅 CAD5ULEBCFWXIUQBDORHXJTG4LQLY6CQ3JBV4M7HGH5QJQUXNETDFOPU - Success - Event: TokenBound (token_bound), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67"
+
+
+### setup: vincula token ao compliance
+$ stellar contract invoke --network testnet --source lab-operador --id CACK22OZQDENHTOUUJIZR4GSRIC3HJAZ3QP75EN32IKF65FKM6CUT7NB --send=yes -- bind_token --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 05471e1c7e598f3526bb8248cb874d19e8270219a122118113a37f460337678f
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/05471e1c7e598f3526bb8248cb874d19e8270219a122118113a37f460337678f
+📅 CACK22OZQDENHTOUUJIZR4GSRIC3HJAZ3QP75EN32IKF65FKM6CUT7NB - Success - Event: TokenBound (token_bound), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67"
+
+
+### setup: sonda recebe papel manager
+$ stellar contract invoke --network testnet --source lab-operador --id CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --send=yes -- grant_role --account CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --role manager --caller GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: d293b6944fa1c5a156413d53e6edd120b4d807ce637f131ddecfa30eb597cdde
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/d293b6944fa1c5a156413d53e6edd120b4d807ce637f131ddecfa30eb597cdde
+📅 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Success - Event: RoleGranted (role_granted), role: "manager", account: "CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD", caller: "GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU"
+
+stored_identity GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D = "CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W"
+stored_identity GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 = "CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W"
+stored_identity GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN = "CBZ7OUDEKT4ZEULA66O7EJBYYSQXPPETOVISKJEHRSBCKLNSLTH2ZKDR"
+
+### P1 mint 100 para carteira A (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --amount 100
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 943e9a1283546a6d1880aad45ee887a618d83ec6d2a5815ed18134697511fd85
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/943e9a1283546a6d1880aad45ee887a618d83ec6d2a5815ed18134697511fd85
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", amount: "100", result: 304
+304
+
+### P1 mint 100 para carteira B (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 --amount 100
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 73a448bf5a69ecfa7b287b30ffd30ac7c24107fa9ceeec33428e73708ca73a27
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/73a448bf5a69ecfa7b287b30ffd30ac7c24107fa9ceeec33428e73708ca73a27
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2", amount: "100", result: 304
+304
+
+### P1 mint 100 para Bruno (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 100
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 065e3a30534ac44f98668e674851ebfb6ab19e1c5afe0655a329bdf7eef5f644
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/065e3a30534ac44f98668e674851ebfb6ab19e1c5afe0655a329bdf7eef5f644
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "100", result: 304
+304
+
+### P2 congela carteira A (address_frozen true)
+$ stellar contract invoke --network testnet --source lab-operador --id CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --send=yes -- set_address_frozen --user_address GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --freeze true --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 268cb8b66a26d4377965bc3cdc742dc0136adad441757ae041cb7dbc0e37460e
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/268cb8b66a26d4377965bc3cdc742dc0136adad441757ae041cb7dbc0e37460e
+📅 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Success - Event: AddressFrozen (address_frozen), user_address: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", is_frozen: true
+
+
+### P2 mint para carteira A congelada (esperado 302)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 390dfb09bf4479442674c2a4f4dc237a0c1707a885d62e8a130c44e5ad2f5f79
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/390dfb09bf4479442674c2a4f4dc237a0c1707a885d62e8a130c44e5ad2f5f79
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":302}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", amount: "1", result: 302
+302
+
+### P2 mint para carteira B do MESMO participante (decisivo)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 0f356c5356399ca1b6861aafe2cabc0096da6dbebb4155c458be7b2f93932a6d
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/0f356c5356399ca1b6861aafe2cabc0096da6dbebb4155c458be7b2f93932a6d
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2", amount: "1", result: 304
+304
+
+### P2 transferência Bruno -> carteira B (decisivo)
+$ stellar contract invoke --network testnet --source lab-bruno --id CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --send=yes -- transfer --from lab-bruno --to GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 --amount 5
+❌ error: transaction simulation failed: HostError: Error(Contract, #303)
+
+### P2 transferência carteira B -> Bruno (B também envia?)
+$ stellar contract invoke --network testnet --source lab-rafael-b --id CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --send=yes -- transfer --from lab-rafael-b --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+❌ error: transaction simulation failed: HostError: Error(Contract, #303)
+
+### P2 descongela carteira A (address_frozen false)
+$ stellar contract invoke --network testnet --source lab-operador --id CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --send=yes -- set_address_frozen --user_address GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --freeze false --operator GBOMQL3J6I76PPCEPR2HTQYD7MYX3TIEV6I6DVZZLXAM6A2CMKMCCNHU
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 907b9994fc09c8e614bfd4ec468b6220200611026dd3101e33eb3211968e01fb
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/907b9994fc09c8e614bfd4ec468b6220200611026dd3101e33eb3211968e01fb
+📅 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Success - Event: AddressFrozen (address_frozen), user_address: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", is_frozen: false
+
+
+### P3 emissor revoga a credencial da identidade Rafael (revoked true)
+$ stellar contract invoke --network testnet --source lab-operador --id CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN --send=yes -- set_claim_revoked --identity CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W --claim_topic 1 --claim_data --revoked true
+error: a value is required for '--claim_data <hex_bytes>' but none was supplied
+
+For more information, try '--help'.
+
+### P3 mint para carteira A (esperado 304)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 6a0c1035e48d6a0d771a89342de0f0498e038a9ce20b0c06390676918c426390
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/6a0c1035e48d6a0d771a89342de0f0498e038a9ce20b0c06390676918c426390
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", amount: "1", result: 304
+304
+
+### P3 mint para carteira B (esperado 304)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 11c3a037e6dcb55d829072ba8a531ce44aa3c61726b7efed29bc99ff6bd198c7
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/11c3a037e6dcb55d829072ba8a531ce44aa3c61726b7efed29bc99ff6bd198c7
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2", amount: "1", result: 304
+304
+
+### P3 mint para Bruno (esperado 0, outro participante)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 067469a8b17e4fde86d533810eafa0161cd309fd3071c168d8d92c6dc1268571
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/067469a8b17e4fde86d533810eafa0161cd309fd3071c168d8d92c6dc1268571
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN", amount: "1", result: 304
+304
+
+### P3 transferência carteira B -> Bruno com credencial revogada [simulação]
+$ stellar contract invoke --network testnet --source lab-rafael-b --id CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --send=no -- transfer --from lab-rafael-b --to GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN --amount 1
+❌ error: transaction simulation failed: HostError: Error(Contract, #303)
+
+### P3 emissor reativa a credencial (revoked false)
+$ stellar contract invoke --network testnet --source lab-operador --id CCRZYMYU3MA5T5TSQCUPOOKJLFB2KIHIVZQZ2FC5C6CSJBW4YKVS66KN --send=yes -- set_claim_revoked --identity CDAJZWXBHHRFKMZBYKYQTH6VVEUMVMQ4X6VR4UIDD5WVUEU5V6Y4V26W --claim_topic 1 --claim_data --revoked false
+error: a value is required for '--claim_data <hex_bytes>' but none was supplied
+
+For more information, try '--help'.
+
+### P3 mint para carteira A após reativação (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 80ceb79195689824a12c01ce1e4866f26191e6eb9ff731bae9728c87f447f77e
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/80ceb79195689824a12c01ce1e4866f26191e6eb9ff731bae9728c87f447f77e
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D", amount: "1", result: 304
+304
+
+### P3 mint para carteira B após reativação (esperado 0)
+$ stellar contract invoke --network testnet --source lab-operador --id CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD --send=yes -- attempt_mint --token CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 --to GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 --amount 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 0ecfdd53ff1a9596764ce730e470014023d9248dd41668413e27bb0150ddca78
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/0ecfdd53ff1a9596764ce730e470014023d9248dd41668413e27bb0150ddca78
+📔 CAYVYQK7JVVF6RLJAUES5Z7BKSI5KVAWMKHMX6UEXJSGTPIN4RUVBV2K - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"verify_identity"},{"error":{"contract":304}}]}
+📔 CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67 - Failure - Log: {"vec":[{"string":"VM call trapped with HostError"},{"symbol":"mint"},{"error":{"contract":304}}]}
+📅 CANORVXQK4M2PTGCLUUI7LJQJ2L3QS6LBUYHFF44XJK3Q6DUA3GJD6VD - Success - Event: Attempt (attempt), token: "CCECALTW74PLXPRY4NST6NRDU72AZYKYLTDE5PMFFCDPZ6GEG3YQSN67", to: "GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2", amount: "1", result: 304
+304
+--- estado final
+balance GDICKM3JY7QOORFL4YDWFG7OZ66IJBNLWXWTNDEFZSWNS777Y2IE3L2D = "0" frozen=false
+balance GDDHKP7Z3LNKUC5Z75OOMK3CI7TMCXPFSSEFC6NNXBYYEODPY6OMHDW2 = "0" frozen=false
+balance GDFKE2Q7OTPQHNXLVL3B6FVRMIRHCMXUG74WPWLSBH4STEFTYSERPEEN = "0" frozen=false
+fim 2026-11-30T23:18:00Z
