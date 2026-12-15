@@ -1,6 +1,8 @@
 # TZID verifier — Policy specification
 
-- **Version:** DRAFT v0.4.3 (TASK-002).
+- **Version:** DRAFT v0.4.5 (TASK-002).
+  - v0.4.5 applies the non-blocking L-01 correction of the TASK-005 closure review: the stale `NoValidCredential` term is replaced by the rejection classification `IdentityVerificationFailed` (304), `SourceUnavailable` (721) and `NoSourceConfigured` (722) (§3, §12 D-2). No policy decision changes.
+  - v0.4.4 states the verifier's source order (D-2), outcome classification and rejection codes (D-4) in §3, PD-C4 and §10. It was accepted with TASK-005 (Q0-independent implementation) on 2026-12-15 after the independent Codex B review, which **approved** the revised semantics: `SourceUnavailable` applies when **any** configured source failed recoverably and none is valid (v0.4.3: "every source").
   - v0.4.3 corrects one statement of §7 (closure review C-02): `extend_ttl` acts when the remaining TTL is at or below the threshold. No policy decision changes.
   - v0.4 is accepted (2026-12-15) as the preferred **conditional** architecture. This is not final acceptance of the sponsor-dependent suspension design.
   - v0.4.1 adds the explicit enrollment-state distinction (TASK-015.D1).
@@ -78,7 +80,10 @@ The production **suspension** architecture (§12) remains conditional on written
 2. **[Q0]** Suspension:
    - Preferred direction: enforced in the receipt hook below.
    - SOW text: reject here.
-3. Require at least one valid credential **for `account`** (PD-Q2) from an approved source, read live (§5). Otherwise reject `NoValidCredential`, or `SourceUnavailable` when every source returned a recoverable error.
+3. Require at least one valid credential **for `account`** (PD-Q2) from an approved source, read live (§5): TZID first, then Attest only if TZID gave no positive result (D-2). Otherwise reject (D-4, interface §13):
+   - neither source configured → `NoSourceConfigured` (722);
+   - any configured source failed recoverably → `SourceUnavailable` (721);
+   - every configured source answered definitively → the OpenZeppelin `RWAError::IdentityVerificationFailed` (304), the error the pinned `IdentityVerifier` interface documents. No separate policy code exists for this outcome.
 
 **Receipt hook, preferred direction only [Q0]** (`on_created`, and `on_transfer` for every transfer kind):
 - If the `token` argument is not this instance's token, reject `WrongToken` (fail closed).
@@ -151,7 +156,8 @@ Every rejection is atomic: no balance changes (C5).
   - Tests cover one second before, at and after expiration.
   - Requiring `expiration_time` to be set gives every credential a bounded validity (G-6; OQ-C1 closed).
 - **PD-C4, APPROVED. OR policy and errors (corrected; review M-07):**
-  - Sources are evaluated in a fixed order through `try_` calls.
+  - Sources are evaluated in a fixed order through `try_` calls: **TZID, then Attest** only when TZID gave no positive result (D-2, approved 2026-12-15).
+  - **Outcome classes (D-4, approved with adjustment):** valid; invalid (the source answered: invalid, expired, revoked, unapproved, wrong scope or schema, other subject, or absent, including Attest's own `AttestationNotFound` and `AttestationExpired`); recoverably unavailable (any other contract error, abort, wrong contract, undecodable answer); unrecoverable host failure (aborts the transaction). An invalid credential is never reported as unavailability.
   - A **recoverable contract error** (the call returns `Err`, the attestation is missing, expired, or fails a check) gives **no positive result** from that source, and another independently valid approved source can still satisfy the check.
   - **Transaction-level failures** (an archived entry that was not restored, footprint or resource limits, host errors that abort the transaction) fail the **whole** transaction. No fallback to the other source is possible in that case, and none is promised.
   - An error never counts as valid.
@@ -257,7 +263,9 @@ Under the preferred direction, suspension depends on the module being registered
 | Archived entry | restore in the transaction, or the transaction fails; never a default |
 | Source: recoverable error, unknown issuer or attester, wrong scope or schema, non-positive value, UID mismatch, expired (including at equality), revoked, subject mismatch | no positive result from that source |
 | Transaction-level failure while reading a source | whole transaction fails; no fallback |
-| No approved source configured | reject |
+| No approved source configured | reject `NoSourceConfigured` (722) |
+| No source valid; any configured source recoverably unavailable | reject `SourceUnavailable` (721) |
+| No source valid; every configured source answered definitively | reject `RWAError::IdentityVerificationFailed` (304) |
 | Hook called with a foreign token | reject `WrongToken` |
 | Suspended participant | reject `ParticipantSuspended` (receipt hook [Q0]) |
 | Recovery request | `recovery_target` = `None`, so the token rejects (out of scope) |
@@ -279,7 +287,7 @@ Under the preferred direction, suspension depends on the module being registered
   - One dual-interface policy contract per token, registered on the unchanged compliance contract through its own `add_module_to(Created | Transferred)`.
 - **Recorded differences from the SOW text** (written sponsor confirmation is needed before implementation):
   - **D-1, location:** the suspension check runs in the compliance hooks of the same contract instead of inside `verify_identity`.
-  - **D-2, precedence:** when a suspended participant's receiving wallet *also* lacks a valid credential, the reported error is `NoValidCredential`, not `ParticipantSuspended`. The receipt is rejected either way.
+  - **D-2, precedence:** when a suspended participant's receiving wallet *also* has no valid credential, the reported error is the credential rejection of §3 (`IdentityVerificationFailed` (304), `SourceUnavailable` (721) or `NoSourceConfigured` (722)), not `ParticipantSuspended`. The receipt is rejected either way.
   - **D-3, direct calls:** a direct `verify_identity` call alone does not establish complete receipt eligibility.
 - **Security-critical dependency (D-4):** compliance registration on both hooks (§8).
 - No sender or recipient inference is used.

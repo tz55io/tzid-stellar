@@ -1,9 +1,11 @@
 # TASK-015.D1 — Q0-independent participant interface
 
-- **Status:** r2.1 (2026-12-15). **TASK-015.D1 accepted** by the founder on 2026-12-15, after the independent Codex B closure review. TASK-015.D2 (suspension) and Q0 remain open.
+- **Status:** r3.1 (2026-12-15). **TASK-015.D1 accepted** (r2.1 content) by the founder on 2026-12-15, after the independent Codex B closure review. TASK-015.D2 (suspension) and Q0 remain open.
   - r1 received PASS WITH CONDITIONS in the independent review of 2026-12-15 (Codex B: M-01, M-02, M-03, L-01, L-02, L-04).
   - r2 reconciled this document with the implementation and the corrected tests.
   - r2.1 applies only the non-blocking documentation correction C-02 from the closure review: TTL renewal occurs when the remaining TTL is at or below the threshold (§9). No interface or behaviour change.
+  - **r3 (TASK-005):** adds the dual-source `IdentityVerifier` and the TZID source administration (§13), with the matching rows in §7, §8, §9 and §12. **Accepted** on 2026-12-15 for the Q0-independent implementation, after the independent Codex B review. The accepted r2.1 content is otherwise unchanged.
+  - r3.1: status labels only (acceptance recorded in §13).
 - **Scope:** the part of the policy contract that is independent of the suspension architecture (Q0):
   - participant references;
   - permanent wallet binding;
@@ -172,6 +174,16 @@ The SOW's Testnet-reset fallback (self-deploying the official Attest contracts) 
 | 709 | CredentialUnavailable | 719 | AlreadyEnrolled |
 | 710 | CredentialUidMismatch | 720 | ParticipantNotEnrolled |
 
+**Added by TASK-005 (r3), used only by `verify_identity` and the claim-topics methods (§13):**
+
+| Code | Name | Meaning |
+|---|---|---|
+| 721 | SourceUnavailable | No source gave a positive result and at least one configured source failed recoverably: inconclusive |
+| 722 | NoSourceConfigured | Neither source is configured |
+| 723 | NotSupported | `set_claim_topics_and_issuers`: this verifier has no claim-topics registry |
+| 304 | `RWAError::IdentityVerificationFailed` (OpenZeppelin) | Every configured source answered definitively and none is valid |
+| 310 | `RWAError::ClaimTopicsAndIssuersNotSet` (OpenZeppelin) | `claim_topics_and_issuers()`: no registry is set |
+
 **A policy code is returned only where the contract itself detects the condition.**
 
 **`StateMissing` (703)** is reserved for **logical inconsistencies the contract detects**:
@@ -209,6 +221,7 @@ The test `event_topics_and_payloads_match_the_interface` pins every row against 
 | `operator_added` | `["operator_added", operator: Address]` | `{}` | `add_operator` |
 | `operator_removed` | `["operator_removed", operator]` | `{}` | `remove_operator` |
 | `attest_source_set` | `["attest_source_set"]` | `{contract: Address, schema_uid: BytesN<32>}` | `set_attest_source` |
+| `tzid_source_set` (r3) | `["tzid_source_set"]` | `{contract: Address, scope: Symbol}` | `set_tzid_source` |
 
 - No events on reads or on rejected calls (PD-P2).
 
@@ -217,6 +230,7 @@ The test `event_topics_and_payloads_match_the_interface` pins every row against 
 - After **every** `attest_source_set` event, and at the start of every evidence window, the monitor:
   - reads `attest_source()` in full;
   - compares all four fields (`contract`, `attesters`, `schema_uid`, `positive_value`) with the expected configuration in the deployment record.
+- **r3:** `tzid_source_set` does not carry the approved issuers. After every `tzid_source_set` event, and at the start of every evidence window, the monitor reads `tzid_source()` in full and compares `contract`, `issuers` and `scope` with the deployment record.
 - The monitor also compares the operator set, from `operator_added` and `operator_removed` checked with `is_operator`, with the expected set.
 - Any mismatch invalidates the deployment check (policy spec §8).
 - The event architecture is unchanged.
@@ -224,7 +238,7 @@ The test `event_topics_and_payloads_match_the_interface` pins every row against 
 ## 9. Storage and TTL (review L-02)
 
 - **Persistent:** `Operator(a)`, `Link(wallet)`, `Participant(p)`, `Enrolled(p)`, `AttestUid(wallet)`.
-- **Instance:** `Admin`, `Token`, `AttestSource`.
+- **Instance:** `Admin`, `Token`, `AttestSource`, and (r3) `TzidSource` under a module-local key (`tzid.rs`) whose encoding, `["TzidSource"]`, no variant of `storage::Key` produces.
 - No temporary storage.
 
 **TTL rule:** `extend_ttl(TTL_THRESHOLD = 7 days, TTL_EXTEND_TO = 30 days)`, in ledgers (17,280 per day).
@@ -240,6 +254,8 @@ The test `event_topics_and_payloads_match_the_interface` pins every row against 
 | `add_operator(a)` | `Operator(a)` | `Operator(a)` |
 | `remove_operator(a)` | removes `Operator(a)` | — |
 | `set_attest_source` | `AttestSource` (instance) | — |
+| `set_tzid_source` (r3) | `TzidSource` (instance) | — |
+| `verify_identity` (r3) | nothing | nothing (read-only; tested) |
 | `enroll_participant` | `Enrolled(p)`, `Participant(p)`, `Link(wallet)`, `AttestUid(wallet)` if a UID was given | `Operator(operator)` and every entry written |
 | `link_wallet` | `Participant(p)`, `Link(wallet)`, `AttestUid(wallet)` if a UID was given | `Operator(operator)`, `Enrolled(p)`, `Participant(p)`, `Link(wallet)`, `AttestUid(wallet)` if a UID was given |
 | `set_attest_uid` | `AttestUid(wallet)` | `Operator(operator)`, `Enrolled(p)`, `Participant(p)`, `Link(wallet)`, `AttestUid(wallet)` |
@@ -313,3 +329,73 @@ Implementation tests in `tzid-instawards-policy`: **34/34 offline** (2026-12-15,
 - **It must not be reused as the eligibility decision of the dual-source verifier.** Under the approved OR policy (policy spec PD-C4), a recoverable Attest failure must give "no positive result from Attest", so that an independently valid TZID credential can still satisfy the check.
 - Only transaction-level failures may fail the whole check.
 - TASK-005 implements this. D1 does not.
+- **r3:** implemented in §13. The verifier reads the source with `try_get_attestation` and applies the reviewed `attest::check`; `attest::validated` is not on the eligibility path (a mutation that puts it there is caught by 9 tests).
+
+## 13. Dual-source `IdentityVerifier` (TASK-005; r3, accepted 2026-12-15)
+
+**Acceptance (2026-12-15).** TASK-005 accepted for the Q0-independent implementation; the TASK-004 Attest adapter slice and the TASK-017 administrative configuration slice accepted (both tasks remain partially complete). Independent verification:
+- complete suite 58/58, including the 34 accepted participant tests;
+- 12/12 safeguard mutations detected;
+- independent offline rebuild byte-identical;
+- five-WASM integration PASS;
+- `SourceUnavailable` (721) semantics approved;
+- residual T-11l accepted within the grant scope.
+
+**Accepted release WASM:** SHA-256 `a945c22ead38c21874cefbf35fd3253534f0b853a5ee57431e2c81a4f6f5b7a6` (19,554 bytes; `stellar contract build --locked`, stellar-cli 28.1.0, Rust 1.100.1, soroban-sdk 28.0.0). It was rebuilt identically by the author and, independently, by the reviewer. Deployment is not authorized by this acceptance.
+
+**Interface.** The SEP-57 `IdentityVerifier` trait of OpenZeppelin `stellar-tokens` at `7aa47cd15e022e5924c6be2c3d2615a671f6aa67` (v0.8.0), implemented by the same policy contract (G-1). The trait, its signatures and the reference token are unchanged.
+
+| Entrypoint | Authorization | Behaviour |
+|---|---|---|
+| `verify_identity(account)` | none | Returns `()` if `account` is eligible; otherwise panics with the code below. The reference token calls it through a plain client, so that code is the error of the mint or transfer. |
+| `recovery_target(old)` | none | `None`: the token rejects `recover_balance` (out of scope, SOW p.3) |
+| `set_claim_topics_and_issuers(..)` | none | always `NotSupported` (723) |
+| `claim_topics_and_issuers()` | none | always `RWAError::ClaimTopicsAndIssuersNotSet` (310), the condition the trait documents |
+| `set_tzid_source(contract, issuers, scope)` | admin | Validated: 1 to `MAX_ISSUERS` = 8 issuers, no duplicates, non-empty scope; otherwise `InvalidConfig` (707, decision D-3). Emits `tzid_source_set`. |
+| `tzid_source()` | none | The full TZID configuration, or `None` |
+
+**Decision procedure of `verify_identity(account)`:**
+1. `storage::resolve(account)` (reviewed): unlinked → `WalletNotLinked` (702); link without a fully enrolled participant → `StateMissing` (703); undecodable → fails closed, no guaranteed code. A credential alone never makes a wallet eligible (C4).
+2. An exhaustive `match` on the participant status (`Active` only). **No suspension logic** (Q0, TASK-015.D2, TASK-007).
+3. TZID, then Attest only if TZID gave no positive result (decision D-2). Each source gives one outcome:
+
+| Outcome | TZID (`try_is_eligible(issuer, account, scope)` per approved issuer) | Attest (current UID slot of `account`, `try_get_attestation`) |
+|---|---|---|
+| **Valid** | `true` from any approved issuer | the reviewed `attest::check` passes: UID, subject == account, approved attester, schema, canonical positive value, not revoked, finite expiration strictly in the future |
+| **Invalid** (definitive) | every approved issuer answered `false` (absent, expired, revoked, other scope, unapproved issuer) | `attest::check` fails; no UID recorded for the wallet; or the source's own definitive errors `AttestationNotFound` (5) or `AttestationExpired` (22), verified against the real v2 WASM |
+| **Unavailable** (recoverable) | any issuer call failed (contract error, abort, not a TZID contract, undecodable answer) and none answered `true` | any other contract error, an abort, a call to an address that is not an Attest contract, or an undecodable answer |
+| **NotConfigured** | no TZID source | no Attest source |
+
+4. Result: any **Valid** → eligible. Otherwise:
+   - neither source configured → `NoSourceConfigured` (722);
+   - any configured source **Unavailable** → `SourceUnavailable` (721): inconclusive, a retry may succeed;
+   - otherwise → `RWAError::IdentityVerificationFailed` (304).
+
+**Unrecoverable host failures** are not returned by `try_` calls: budget or storage-limit exhaustion, footprint violations and host internal errors abort the whole invocation (`soroban-env-host` 28.0.2 `is_recoverable`). They never produce acceptance and allow no fallback (PD-C4). Because TZID is evaluated first, an unrecoverable Attest condition cannot block a valid TZID credential; the converse is a residual (T-11l).
+
+**Invariants (tested):** no storage writes, no TTL extension, no events, no authorization; only the wallet's current UID is consulted (superseded UIDs never are, and there is no rollback); nothing is cached, so issuance, revocation, expiry and replacement take effect on the next check.
+
+**Compatibility.** The policy (soroban-sdk 28.0.0) is exercised against the real TZID reference WASM (built with SDK 23.0.3), the real Attest v2 WASM (SDK 27.0.6) and the OpenZeppelin reference token and compliance WASM (SDK 28.0.0, from 7aa47cd), all hash-pinned. The built policy WASM is exercised against the same token and compliance (§13 evidence).
+
+**Evidence (`src/test_verifier.rs`).** Real = hash-pinned contract WASM; mock = native test contract used only for failure injection or attestation contents.
+
+| Requirement | Test(s) | Sources |
+|---|---|---|
+| TZID valid, Attest absent; Attest valid, TZID absent; both; neither | `tzid_valid_with_attest_absent_is_eligible`, `attest_valid_with_tzid_absent_is_eligible`, `both_valid_is_eligible`, `neither_valid_is_rejected_with_the_interface_error` | real TZID, mock Attest |
+| TZID revoked or expired; Attest revoked or expired (boundary at equality) | `tzid_revoked_or_expired_gives_no_positive_result`, `attest_revoked_or_expired_gives_no_positive_result`, `real::real_sources_or_semantics_with_expiry_and_revocation` | real TZID; mock and real Attest |
+| Valid TZID with recoverable Attest failure; valid Attest with recoverable TZID failure; classification of each failure | `valid_tzid_with_recoverable_attest_failure_is_eligible`, `valid_attest_with_recoverable_tzid_failure_is_eligible` | real TZID, mock failures |
+| Attest definitive error codes against the real bytes | `real::real_attest_v2_definitive_error_codes_match_the_classification` | real Attest |
+| Unapproved issuers or attesters; wrong scope, schema or value; incorrect subject | `unapproved_issuers_and_attesters_are_not_accepted`, `wrong_scope_schema_or_value_is_not_accepted`, `credentials_of_another_subject_are_not_accepted` | real TZID, mock Attest |
+| Missing enrollment; inconsistent or undecodable state | `missing_enrollment_is_rejected_even_with_valid_credentials`, `inconsistent_or_undecodable_participant_state_fails_closed` | real TZID |
+| Missing source configuration | `missing_source_configuration_fails_closed` | — |
+| Unauthorized configuration changes (genuine authorization failure of the admin), validation, event | `tzid_source_configuration_is_admin_only_validated_and_evented` | — |
+| Unrecoverable host failure (budget exhaustion) never yields eligibility; order D-2 | `unrecoverable_host_failure_fails_closed_and_is_never_eligibility` | mock (burns budget) |
+| Live reads, no caching; superseded UID not consulted | `credential_changes_are_reflected_on_the_next_check` | real TZID, mock Attest |
+| Token-instance isolation with shared sources | `token_instances_are_isolated_with_shared_sources` | real TZID |
+| Read-only invariants | `verification_is_read_only` | real TZID, mock Attest |
+| Remaining trait methods | `remaining_interface_methods_follow_the_pinned_trait` | — |
+| Unmodified reference token: mint and transfer accepted and refused, balances unchanged, sender and recipient verified | `pinned_reference_token_uses_the_native_policy_as_its_verifier`; `pinned_reference_token_uses_the_built_policy_wasm_as_its_verifier` (ignored by default; needs `stellar contract build`) | real token, compliance and TZID |
+
+**Mutation checks** (scratch copy, 12 mutations, all caught): `attest::validated` on the eligibility path; order swapped; a plain non-`try_` TZID call; every Attest error as unavailability; `SourceUnavailable` only when every source is unavailable; TTL extension on the read path; enrollment not required; TZID checked for another account; Attest acceptance rules skipped; TZID source admin check removed; an event on verification; duplicate issuers accepted.
+
+**Live qualification and later tasks:** archived source entries, footprint drift between simulation and submission, and the budget of two cross-contract reads plus up to 8 issuer calls on Testnet (TASK-013, TASK-025); the full wiring check (TASK-019); suspension (TASK-007, after written SDF confirmation).
