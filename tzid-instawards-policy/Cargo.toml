@@ -1,0 +1,26 @@
+[package]
+name = "tzid-instawards-policy"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+description = "TZID Instawards policy contract: one instance per SEP-57 token (participant model; verifier and compliance interfaces added in later tasks)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Same SDK version as tzid-rwa-verifier and rwa-probe (no upgrade). The SEP-57
+# IdentityVerifier / ComplianceModule traits (stellar-tokens @ 7aa47cd) are added
+# with the verifier (TASK-005) and, after written SDF confirmation, suspension (TASK-007).
+[dependencies]
+soroban-sdk = "=28.0.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "=28.0.0", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+lto = true
+panic = "abort"
+codegen-units = 1

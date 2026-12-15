@@ -19,3 +19,6 @@ evidence/lab.log
 
 # Binaries fetched from Testnet when checking the evidence
 *-onchain.wasm
+
+# Snapshots written by the policy contract unit tests (generated)
+/tzid-instawards-policy/test_snapshots/
