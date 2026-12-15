@@ -1,14 +1,17 @@
-//! TZID Instawards policy contract: participant model (TASK-006).
+//! TZID Instawards policy contract: participant model (TASK-006) and dual-source SEP-57
+//! `IdentityVerifier` (TASK-005).
 //!
 //! Deployment model (approved grant-specific decision): ONE implementation and WASM,
 //! deployed as a SEPARATE INSTANCE PER TOKEN. Each instance holds its own enrollment,
 //! participant references, administration and (later) suspension. Credential sources
 //! (TZID reference, Attest Protocol v2) are external and shared.
 //!
-//! This crate is the single policy contract. Later tasks add, to this same contract:
-//! - TASK-005: the SEP-57 `IdentityVerifier` implementation (live credential checks);
+//! This crate is the single policy contract:
+//! - TASK-006: the participant model below;
+//! - TASK-005: the SEP-57 `IdentityVerifier` (OpenZeppelin `stellar-tokens` 7aa47cd): live
+//!   TZID OR Attest credential checks (`verifier.rs`, `tzid.rs`);
 //! - TASK-007, only after written SDF confirmation of Q0: suspension and the
-//!   `ComplianceModule` hooks.
+//!   `ComplianceModule` hooks. Not implemented.
 //! No other standalone contract is introduced.
 //!
 //! Implemented here (Q0-independent):
@@ -29,12 +32,16 @@ mod attest;
 mod errors;
 mod events;
 mod storage;
+mod tzid;
+mod verifier;
 
 pub use attest::{AttestSource, Attestation};
 pub use errors::PolicyError;
 pub use storage::{AttestRef, Participant, ParticipantStatus, MAX_WALLETS_PER_PARTICIPANT};
+pub use tzid::{TzidSource, MAX_ISSUERS};
 
-use soroban_sdk::{contract, contractimpl, panic_with_error, Address, BytesN, Env, String, Vec};
+use soroban_sdk::{contract, contractimpl, panic_with_error, Address, BytesN, Env, String, Symbol, Vec};
+use stellar_tokens::rwa::identity_verifier::IdentityVerifier;
 
 #[contract]
 pub struct TzidInstawardsPolicy;
@@ -175,6 +182,49 @@ impl TzidInstawardsPolicy {
     }
 }
 
+// ---------------------------------------------------------------- TASK-005 (additive)
+/// TZID source administration (TASK-017 slice needed by TASK-005).
+#[contractimpl]
+impl TzidInstawardsPolicy {
+    /// Admin-configured TZID source: the shared TZID contract, the approved issuers and the
+    /// required scope. Admin only; invalid configuration is `InvalidConfig`.
+    pub fn set_tzid_source(e: Env, contract: Address, issuers: Vec<Address>, scope: Symbol) {
+        storage::admin(&e).require_auth();
+        tzid::set_source(&e, &TzidSource { contract: contract.clone(), issuers, scope: scope.clone() });
+        events::TzidSourceSet { contract, scope }.publish(&e);
+    }
+
+    pub fn tzid_source(e: Env) -> Option<TzidSource> {
+        tzid::source(&e)
+    }
+}
+
+/// SEP-57 `IdentityVerifier` at the approved OpenZeppelin pin (7aa47cd, v0.8.0).
+#[contractimpl(contracttrait)]
+impl IdentityVerifier for TzidInstawardsPolicy {
+    /// Returns normally when `account` is eligible; panics otherwise (see `verifier.rs`).
+    /// Read-only: no writes, no TTL extension, no events, no authorization.
+    fn verify_identity(e: &Env, account: &Address) {
+        verifier::verify(e, account);
+    }
+
+    /// Balance recovery is out of scope (SOW p.3): no recovery target, so the reference
+    /// token rejects `recover_balance`.
+    fn recovery_target(_e: &Env, _old_account: &Address) -> Option<Address> {
+        None
+    }
+
+    fn set_claim_topics_and_issuers(e: &Env, _claim_topics_and_issuers: Address, _operator: Address) {
+        panic_with_error!(e, PolicyError::NotSupported);
+    }
+
+    /// Overrides the trait default: there is no claim-topics registry, which is the
+    /// condition the interface documents as `RWAError::ClaimTopicsAndIssuersNotSet`.
+    fn claim_topics_and_issuers(e: &Env) -> Address {
+        panic_with_error!(e, stellar_tokens::rwa::RWAError::ClaimTopicsAndIssuersNotSet);
+    }
+}
+
 fn check_new_wallet(e: &Env, participant: &BytesN<32>, wallet: &Address) {
     if *participant == BytesN::from_array(e, &[0u8; 32]) {
         panic_with_error!(e, PolicyError::InvalidParticipantRef);
@@ -212,3 +262,5 @@ fn require_operator(e: &Env, operator: &Address) {
 mod test;
 #[cfg(test)]
 mod test_attest_v2;
+#[cfg(test)]
+mod test_verifier;

@@ -31,4 +31,13 @@ pub enum PolicyError {
     /// Additional wallet requested for a participant with no enrollment marker: never
     /// enrolled. (A marker without its record is `StateMissing`, never a re-creation.)
     ParticipantNotEnrolled = 720,
+    // ---- TASK-005 (dual-source IdentityVerifier). A definitive "no valid credential" is
+    // the OpenZeppelin `RWAError::IdentityVerificationFailed` (304), not a policy code.
+    /// No source gave a positive result and at least one configured source failed
+    /// recoverably: the verdict is inconclusive and a retry may succeed.
+    SourceUnavailable = 721,
+    /// Neither the TZID nor the Attest source is configured (fail closed).
+    NoSourceConfigured = 722,
+    /// The OpenZeppelin claim-topics registry is not used by this verifier.
+    NotSupported = 723,
 }
