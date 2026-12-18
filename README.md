@@ -147,6 +147,11 @@ review. The fresh scripts use a guarded probe (`rwa-probe-guarded/`) instead of 
 historical one. See [scripts/fresh/README.md](scripts/fresh/README.md). The scripts in
 `scripts/*.sh`, `rwa-probe/` and `evidence/` remain the historical record of the lab runs.
 
+Both stacks were deployed fresh and C1-C9 and P1-P3 rerun on Testnet in December 2026, at
+revision `a8e0b2d`, with new dedicated accounts. The runs were made by the project operator,
+not a third party, and were independently verified. Contract IDs, transaction hashes and
+results are in [evidence/task-013/README.md](evidence/task-013/README.md).
+
 ## License
 
 The code in this repository is released under the Apache License 2.0. See

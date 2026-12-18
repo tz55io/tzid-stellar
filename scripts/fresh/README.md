@@ -17,7 +17,9 @@ modified, and nothing here writes to them.
 | `tests/run.sh` | Offline tests against a policy-modelling mock | none |
 
 This tooling was remediated after the independent review of 2026-12-14. The findings and
-their status are tracked privately. **Nothing here has been approved for Testnet use yet.**
+their status are tracked privately. Revision `a8e0b2d` was independently reviewed before its
+Testnet use. Both stacks were then deployed and run on Testnet in December 2026; see
+[evidence/task-013/README.md](../../evidence/task-013/README.md).
 
 ## Requirements (exact)
 

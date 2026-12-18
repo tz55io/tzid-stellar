@@ -1,0 +1,33 @@
+case	step	mode	expected_outcome	expected_detail	observed_outcome	observed_detail	tx_hash	verdict
+setup	grant manager role to probe (evidence window opens)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	b4360f366d96f4f50d2fe0423eeef0ab1fbb6c14bc2c7bc3288c231d32f7c0ca	PASS
+C1	issue rwa_l42 to holder A (+30d)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	defb6030b5885eaa9972ac42c22b5fd28ead7ab0570a7fe68ba0a2aa6db71084	PASS
+C1	mint 100 to holder A	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	e80ec4efcd6099a87d1d5c1fcd1b314f2738be8563ca2c3794bbd8643a78c4fe	PASS
+C2	mint 50 to other holder without credential	ledger	LEDGER_SUCCESS	ret:304	LEDGER_SUCCESS	ret:304	fe511d2d9881270b8c7382af5e2bb7f9a512a1e44710aa6ecd8b37594ab45ba6	PASS
+C3	untrusted issuer issues rwa_l42 to other holder	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	2381a138a12b4a71cfdebe610656a7d92f57c161af463c6f853872e43d00aba0	PASS
+C3	mint 50 with untrusted-issuer credential	ledger	LEDGER_SUCCESS	ret:304	LEDGER_SUCCESS	ret:304	c3ba0fd6773b7fd42cd393599abc0009e0d1158dd302b5bc58e5206b757bf335	PASS
+C4	trusted issuer issues wrong scope rwa_l99	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	28bec66af9d1f81363ad073c911b774a107733679035d90a7066da627127d442	PASS
+C4	mint 50 with wrong scope	ledger	LEDGER_SUCCESS	ret:304	LEDGER_SUCCESS	ret:304	113453593fdd1a09ac1e03c6a18d92d6bff582c48c35f8473663add9693b08f2	PASS
+C5	issue rwa_l42 to other holder (expires in 240 s)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	dc785b986a5dbfab8f3f649e5e92de9c0a79ccb140b9f0078694f008c35b9e57	PASS
+C5	mint 50 to other holder	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	37b246d03e4637129516055350c80d3abfa7793fff5c0c3d626160d6bce74990	PASS
+C5	transfer 10 holder A -> other holder	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	0748247a685234bcfae70d9a7d800dfe10c14af88fcf6d49defe85133b272a92	PASS
+C6	freeze other holder (address_frozen true)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	62e29cc8a381bcc07e1776cd3237221472fd472c00ebb7b039b2f0f713cbaa6b	PASS
+C6	mint 1 to frozen holder	ledger	LEDGER_SUCCESS	ret:302	LEDGER_SUCCESS	ret:302	b0b968f1c3b136241b6aebdd67fc04a92452b6888217b6a5f851d6e5685367ea	PASS
+C6	transfer 1 to frozen holder	simulation	SIM_REJECTED	contract:302	SIM_REJECTED	contract:302	-	PASS
+C6	holder unfreezes itself with own role	simulation	SIM_REJECTED	contract:2000	SIM_REJECTED	contract:2000	-	PASS
+C6	holder unfreezes itself impersonating the operator	ledger	LEDGER_REJECTED	trapped:auth:GDVKJU62W4NC7QP32RZQPPXGTFSLRYGUXZBV7FII7OAE43JD4BWPLA7S	LEDGER_REJECTED	trapped:auth:GDVKJU62W4NC7QP32RZQPPXGTFSLRYGUXZBV7FII7OAE43JD4BWPLA7S	e1c7c8e20e0070566ec32acd6398144ebe1495dec7282b6c306d50ce2dbd1137	PASS
+C6	unfreeze other holder (address_frozen false)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	3decd5be97c9180e5efc55225dc1c5931e357c69fa0dcaa22405b421869d27ac	PASS
+C6	mint 1 to unfrozen holder	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	6dfc7b9c7b558292bc151470920a9fc66b165ccdb711eb5809abc73b1211074b	PASS
+C7	mint 1 after expiry	ledger	LEDGER_SUCCESS	ret:304	LEDGER_SUCCESS	ret:304	88589757d1240ddeb17f1230bc7ff96f68f05d52c6f1fb97b727cd4c72254173	PASS
+C7	transfer 1 after expiry	simulation	SIM_REJECTED	contract:304	SIM_REJECTED	contract:304	-	PASS
+C8	re-issue rwa_l42 to other holder (+30d)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	c0470c41c672744dc333822eb44b6541a2ac5954534d531724ee23b2cb733701	PASS
+C8	mint 1 with re-issued credential	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	b6c14f754b9441f5448b0769247df3773adbbfc433222542e9e93581f7fe06c1	PASS
+C8	trusted issuer revokes the credential	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	24841bc93f53d7d647f6e131c0d821d0d5d3a70f02f24c0e03bbd5351862ea59	PASS
+C8	mint 1 after revocation	ledger	LEDGER_SUCCESS	ret:304	LEDGER_SUCCESS	ret:304	4ffe4824e95677b4cb0321b9c4c59fccee7ae95b7a8607f5d1e9fa626e35aeaa	PASS
+C9	holder adds the untrusted issuer to the list	ledger	LEDGER_REJECTED	trapped:auth:GDHSZKUO5AWEJ2OCK4QSNXFXQ6XHCIS6XC32AI5KQQH6ZO7RYM6R4LM5	LEDGER_REJECTED	trapped:auth:GDHSZKUO5AWEJ2OCK4QSNXFXQ6XHCIS6XC32AI5KQQH6ZO7RYM6R4LM5	e348146b51e9c38d59e5b4b7c9b8030d284845f551f207fb489c8045e7ee04a1	PASS
+C9	mint 1 after the attempt	ledger	LEDGER_SUCCESS	ret:304	LEDGER_SUCCESS	ret:304	975370b55a93e6f736064d0ded26d9edf59c70def8cdf00b62f28ac868e2ccd4	PASS
+teardown	revoke manager role from probe (evidence window closes)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	95168aa0bd59dac9a48d8f2744e2c5b2d632f6086667ae6b95f8025f4cbe4503	PASS
+teardown	probe no longer holds the manager role	read	READ_OK	ret:none	READ_OK	ret:none	-	PASS
+final	balance holder A	read	READ_OK	ret:90	READ_OK	ret:90	-	PASS
+final	balance other holder	read	READ_OK	ret:62	READ_OK	ret:62	-	PASS
+final	other holder not frozen	read	READ_OK	ret:false	READ_OK	ret:false	-	PASS
+final	total supply	read	READ_OK	ret:152	READ_OK	ret:152	-	PASS

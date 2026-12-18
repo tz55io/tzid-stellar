@@ -1,0 +1,27 @@
+case	step	mode	expected_outcome	expected_detail	observed_outcome	observed_detail	tx_hash	verdict
+setup	grant manager role to probe (evidence window opens)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	8e531398b0ff0285a5fa26aa62ae417218429cf0d03838a7c57bfe8fa18ccfd2	PASS
+setup	holder A stores claim in identity A	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:{"bytes":"4b689fce8ab35574e0f8f97390770cc771f1431c8955db7d02919782da4ced91"}	2ae9d2baa25e802694219a0e84c87ae915cfdea0bb3a249dafc275647d6b2d96	PASS
+setup	other holder stores claim in identity other	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:{"bytes":"4b689fce8ab35574e0f8f97390770cc771f1431c8955db7d02919782da4ced91"}	01cabf6e13f564542f91d893239f2d9b0042ed538744bf2c7a1e63ab343fda52	PASS
+P1	mint 100 to wallet A	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	d2c859221c1259086a2b44ac125e0e491a001c601c7a45598adb3848f5aecb0c	PASS
+P1	mint 100 to wallet B	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	26af12bd272f41d0888eb61611e162261ffb34b9d6d2f67cc10a284562be1589	PASS
+P1	mint 100 to other holder	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	1d7bdcb8c88eedddd0bdf2f0bbde3d4837961df94e40e29904df9662409efda3	PASS
+P2	freeze wallet A (address_frozen true)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	18689b449bc9162841f49c2982af1a6a2da6b1118b294507dc9b9b97fc9c6786	PASS
+P2	mint 1 to frozen wallet A	ledger	LEDGER_SUCCESS	ret:302	LEDGER_SUCCESS	ret:302	0486ec75458fe6c83166fb0084c4a0a3947b7bf4b085b50f8fd269c8c3b8b8c5	PASS
+P2	mint 1 to wallet B of the SAME participant (accepted: per-wallet freeze)	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	b37a5d8fbb9870224da377915a836124e97bce12dedaed8633aaef72f4132a13	PASS
+P2	transfer 5 other holder -> wallet B (accepted: per-wallet freeze)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	0edc080ebc6e15be61f6157f327b06ae8a66368d7c626e3c538506bdf2043fba	PASS
+P2	transfer 1 wallet B -> other holder	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	0ed0eee63ea764fbea76621a0f179fbdb4095fe66dc6ffe7f33770f62afcb3e0	PASS
+P2	unfreeze wallet A (address_frozen false)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	07828e3202a4268f938ef13a82fe56404d37641ba3cd0168aa79bdd76822fc48	PASS
+P3	issuer revokes identity A claim (revoked true)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	07a20dbbd2e9da88689b2347edbaa9b0b568875e83da8918235e09955deb59c1	PASS
+P3	mint 1 to wallet A	ledger	LEDGER_SUCCESS	ret:304	LEDGER_SUCCESS	ret:304	b3e1337c804ff298ec7ef1ea1191fa3354dafa3f1268e901446ac15dfa2ff1bf	PASS
+P3	mint 1 to wallet B	ledger	LEDGER_SUCCESS	ret:304	LEDGER_SUCCESS	ret:304	189cbb6ee01a22b9fb2261f69fdbe93afe84078170106b8c56aef4920608cdd2	PASS
+P3	mint 1 to other holder (other participant)	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	7594e60747144f940080ad3f689f19cdffcf98babdbb55a165c0211b2f2dcc3b	PASS
+P3	transfer 1 wallet B -> other holder with revoked claim	simulation	SIM_REJECTED	contract:304	SIM_REJECTED	contract:304	-	PASS
+P3	issuer restores identity A claim (revoked false)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	40a7792081446fb8cf59bfd3b88ff889d4ef9aa8e7feacd25ddb45ee50de1039	PASS
+P3	mint 1 to wallet A after restore	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	057689e38f4c44410d085fd564b326c00ba0f670c89b6db926132b0711936621	PASS
+P3	mint 1 to wallet B after restore	ledger	LEDGER_SUCCESS	ret:0	LEDGER_SUCCESS	ret:0	2b2133c3d5e575f63df3a0ceb02c34e169bfacacf8b08d9623d1e29eecee854f	PASS
+teardown	revoke manager role from probe (evidence window closes)	ledger	LEDGER_SUCCESS	-	LEDGER_SUCCESS	ret:void	7c2fb11c826de48c00dadd746c5e8923b413a49e645f6480ad5f66969d78c5e5	PASS
+teardown	probe no longer holds the manager role	read	READ_OK	ret:none	READ_OK	ret:none	-	PASS
+final	balance wallet A	read	READ_OK	ret:101	READ_OK	ret:101	-	PASS
+final	balance wallet B	read	READ_OK	ret:106	READ_OK	ret:106	-	PASS
+final	balance other holder	read	READ_OK	ret:97	READ_OK	ret:97	-	PASS
+final	total supply	read	READ_OK	ret:304	READ_OK	ret:304	-	PASS
