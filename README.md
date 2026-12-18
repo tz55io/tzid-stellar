@@ -152,6 +152,9 @@ revision `a8e0b2d`, with new dedicated accounts. The runs were made by the proje
 not a third party, and were independently verified. Contract IDs, transaction hashes and
 results are in [evidence/task-013/README.md](evidence/task-013/README.md).
 
+Commit `a8e0b2d` is the historical execution revision. Published commit `7516bf8`
+contains the identical file tree, with rewritten commit identity metadata.
+
 ## License
 
 The code in this repository is released under the Apache License 2.0. See
