@@ -1,0 +1,20 @@
+# SHA-256 of the committed WASM files at baseline c5ac007 (repo-relative paths).
+# Provenance: evidence/13-oz-tzid-deploy.log and evidence/15-oz-participant.log record the same hashes for the
+# Nov 30, 2026 Testnet deployments; tzid.wasm matches the contractimport! hash in tzid-rwa-verifier/src/lib.rs.
+# These are the bytes deployed historically. They are NOT claimed to be audited or reproducible from source.
+4d1099dece2cc25af019f58700527af722e2f456d7dcb76dffafc2ea6779348c  evidence/tzid.wasm
+1c466c114c934ea26435ff2976a08907fce1029508d39c9177c3452ebd015f92  evidence/tzid-rwa-verifier.wasm
+37ee14ecf5fdc95d40f595a3893daed66f0ff96dac3e04b8786dbe9aab271652  evidence/oz-rwa-token.wasm
+09b39402f7d852133537bb617096b7601815a53dc282ad7d9c787043d7f4fcd4  evidence/oz-rwa-compliance.wasm
+32f416fe1c6b953ffbe76d37b8213871c9977c74bcb2adaa9b526413a17f3472  evidence/oz-stack/oz_claim_issuer_revocable.wasm
+96c8b23ed3b449bb8422eeadf450da0fc7dbc3d1d5f512a9a740d542cec1c56a  evidence/oz-stack/rwa_claim_topics_and_issuers_example.wasm
+416d66fb1801cdda26187fcfff841c082b745aff0bd8d02558e04588378f17ef  evidence/oz-stack/rwa_identity_example.wasm
+bc773426a7850dca73ca66f86c4454b40ca0faa58480466c1691ae09d8165f86  evidence/oz-stack/rwa_identity_registry_example.wasm
+ddd0308f0f376ea407a45b0a7384a52d2f7cae82530199c3d65f7adca90d1518  evidence/oz-stack/rwa_identity_verifier_example.wasm
+# Historical lab probe: hash kept for provenance checks only. NOT deployed by these scripts (finding H-04).
+52870a1c650ad4747b2ccb91a4e6763422f5a819a3317b4a1a590e0c1674656d  evidence/rwa-probe.wasm
+# Hardened probe deployed by the fresh scripts. NOT a historical artifact. Built from rwa-probe-guarded/
+# with `stellar contract build --locked` (CLI 28.1.0, rustc 1.100.1, soroban-sdk 28.0.0); two builds in
+# separate target directories gave identical bytes on the builder machine. Cross-machine reproducibility
+# is not established.
+963c76422010074683a0e2eb4a93a7d738367e5a2ed73f6132380ec0d8e1858f  scripts/fresh/artifacts/rwa-probe-guarded.wasm

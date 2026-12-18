@@ -135,6 +135,18 @@ Two things learned the hard way, both documented in the evidence:
 - A simulation records authorization without validating signatures. A control
   that must fail on authorization has to be submitted to the network.
 
+## Fresh deployment with your own accounts
+
+`scripts/fresh/` deploys a new copy of both stacks on Testnet with your own identities and
+reruns C1-C9 and P1-P3, without the lab's contract IDs or keys. It checks the network fail
+closed against an allowlisted RPC, keeps secrets out of arguments, logs and child-process
+environments, verifies every WASM hash before upload, classifies every outcome from the
+ledger's own transaction result and writes only to a new `runs/` directory. Writes require a
+local execution gate, which is an operator acknowledgment, not proof of an independent
+review. The fresh scripts use a guarded probe (`rwa-probe-guarded/`) instead of the
+historical one. See [scripts/fresh/README.md](scripts/fresh/README.md). The scripts in
+`scripts/*.sh`, `rwa-probe/` and `evidence/` remain the historical record of the lab runs.
+
 ## License
 
 The code in this repository is released under the Apache License 2.0. See

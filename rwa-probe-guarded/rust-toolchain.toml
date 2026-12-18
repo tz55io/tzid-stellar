@@ -1,0 +1,4 @@
+# Pinned build toolchain for the committed WASM (see scripts/fresh/README.md, provenance).
+[toolchain]
+channel = "1.100.1"
+targets = ["wasm32v1-none"]

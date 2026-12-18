@@ -1,0 +1,10 @@
+# Exact tool versions. Mismatches fail closed (decision D4). See scripts/fresh/README.md.
+stellar_cli=28.1.0
+# Toolchain for building tools/claim-signer at run time (cases_p.sh); also pinned in its rust-toolchain.toml.
+rustc_claim_signer=1.100.1
+# Toolchain used to build scripts/fresh/artifacts/rwa-probe-guarded.wasm (stellar contract build, CLI 28.1.0).
+rustc_probe_guarded=1.100.1
+# Only for the optional byte-for-byte rebuild comparison of the historical WASMs, not needed to deploy:
+rustc_sdk28=1.100.1
+rustc_tzid_reference=1.98.0
+wasm_target=wasm32v1-none
