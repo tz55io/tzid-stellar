@@ -264,3 +264,7 @@ mod test;
 mod test_attest_v2;
 #[cfg(test)]
 mod test_verifier;
+#[cfg(test)]
+mod testkit;
+#[cfg(test)]
+mod test_acceptance;

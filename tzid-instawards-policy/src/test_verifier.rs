@@ -30,7 +30,7 @@ use soroban_sdk::{
 use stellar_tokens::rwa::identity_verifier::IdentityVerifierClient;
 use stellar_tokens::rwa::RWAError;
 
-mod tzid_wasm {
+pub(crate) mod tzid_wasm {
     soroban_sdk::contractimport!(
         file = "../evidence/tzid.wasm",
         sha256 = "4d1099dece2cc25af019f58700527af722e2f456d7dcb76dffafc2ea6779348c"
@@ -42,13 +42,13 @@ mod attest_wasm {
         sha256 = "2b699bf3a0f8c2363bb0b296be8afcaffc424986dafe33a082a058c3fe0950a8"
     );
 }
-mod token_wasm {
+pub(crate) mod token_wasm {
     soroban_sdk::contractimport!(
         file = "../evidence/oz-rwa-token.wasm",
         sha256 = "37ee14ecf5fdc95d40f595a3893daed66f0ff96dac3e04b8786dbe9aab271652"
     );
 }
-mod compliance_wasm {
+pub(crate) mod compliance_wasm {
     soroban_sdk::contractimport!(
         file = "../evidence/oz-rwa-compliance.wasm",
         sha256 = "09b39402f7d852133537bb617096b7601815a53dc282ad7d9c787043d7f4fcd4"

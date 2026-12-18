@@ -13,7 +13,7 @@ use soroban_sdk::{
     vec, Address, BytesN, Env, String,
 };
 
-mod attest_v2 {
+pub(crate) mod attest_v2 {
     soroban_sdk::contractimport!(
         file = "testdata/attest-protocol-v2.wasm",
         sha256 = "2b699bf3a0f8c2363bb0b296be8afcaffc424986dafe33a082a058c3fe0950a8"
@@ -26,10 +26,10 @@ const SUBJECT: &str = "GAIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCF6M"
 const ATTESTER: &str = "GARCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCFRVX";
 const SUBMITTER: &str = "GAZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTHCM6";
 const AUTHORITY: &str = "GBKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKK3J";
-const T0: u64 = 1_800_000_000;
+pub(crate) const T0: u64 = 1_800_000_000;
 const DEADLINE: u64 = 1_800_003_600;
-const EXPIRATION: u64 = 1_800_086_400;
-const VALUE: &str = "{\"credential\":\"fixture\",\"level\":1}";
+pub(crate) const EXPIRATION: u64 = 1_800_086_400;
+pub(crate) const VALUE: &str = "{\"credential\":\"fixture\",\"level\":1}";
 const SCHEMA_REVOCABLE: &str = "a8d02536ee596ff911aa44240886b3f1e3ae2fc21de2cafb7cd8f791fd4df821";
 const UID_NONCE_0: &str = "7aeb6403e6486a10605031cd28f127f879f273c4aaefec0f944394dd64f5df9e";
 const BLS_PUBKEY_G2: &str = "065d09b2ae318199b6e75e2ba69cf006f528801810c8a58cd58aadb8f1b5444f9eeb0ac72e015faac6504e9a75224f221096004e472e2c2d32a5dfd947ed8fd458841ea4fecf757928ddf31986970e7113ed219357e761e8168fda21b5f594b2079d953926f87438fa5c6cc0eef93d7c7693bae5ae11444faaefeaf448ff63ab266f9f83ae90edc25604f4b09a4d2cbc1211b86f1d36d7bedbd2ca78bc5d56a04234b145d1793421c8b0b709b4c7f51e58aacde80df1c1c10089b0ae64b37a08";
@@ -44,17 +44,17 @@ fn unhex<const N: usize>(s: &str) -> [u8; N] {
     out
 }
 
-struct Ctx {
-    e: Env,
-    attest: Address,
-    subject: Address,
-    attester: Address,
-    uid: BytesN<32>,
-    schema: BytesN<32>,
+pub(crate) struct Ctx {
+    pub(crate) e: Env,
+    pub(crate) attest: Address,
+    pub(crate) subject: Address,
+    pub(crate) attester: Address,
+    pub(crate) uid: BytesN<32>,
+    pub(crate) schema: BytesN<32>,
 }
 
 /// Real Attest v2 at its Testnet ID with one genuine delegated attestation for SUBJECT.
-fn issued() -> Ctx {
+pub(crate) fn issued() -> Ctx {
     let e = Env::default();
     e.ledger().set_timestamp(T0);
     let nid: [u8; 32] = e.crypto().sha256(&soroban_sdk::Bytes::from_slice(&e, TESTNET.as_bytes())).to_array();
