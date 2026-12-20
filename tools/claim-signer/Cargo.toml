@@ -1,0 +1,25 @@
+[package]
+name = "claim-signer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+description = "Signs OpenZeppelin RWA identity claims with the secret read from stdin (never from arguments)"
+
+[[bin]]
+name = "claim-signer"
+path = "src/main.rs"
+
+# Same versions as the repository's existing lockfiles and the pinned OpenZeppelin
+# `rwa-sign-claim` example (commit 7aa47cd). No upgrades.
+[dependencies]
+ed25519-dalek = "=2.2.0"
+sha2 = "=0.10.9"
+stellar-strkey = "=0.0.16"
+# Already in Cargo.lock at this version (transitive via ed25519-dalek); used directly for stdin buffers.
+zeroize = "=1.9.2"
+
+[dev-dependencies]
+# Same versions as above; used by tests/cli.rs to derive throwaway test keys.
+ed25519-dalek = "=2.2.0"
+stellar-strkey = "=0.0.16"

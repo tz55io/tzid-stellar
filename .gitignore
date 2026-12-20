@@ -19,3 +19,9 @@ evidence/lab.log
 
 # Binaries fetched from Testnet when checking the evidence
 *-onchain.wasm
+
+# Fresh-deployment run outputs (scripts/fresh); promoted to evidence/ only through TASK-013
+/runs/
+
+# Snapshots written by the guarded probe's unit tests (generated, not reviewed artifacts)
+/rwa-probe-guarded/test_snapshots/

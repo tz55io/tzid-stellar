@@ -1,0 +1,5 @@
+# Trusted Stellar Testnet RPC endpoints (review finding M-01). Exact match, one per line.
+# Adding an endpoint is a reviewed change: this file is tracked and covered by the execution gate.
+# An RPC's self-reported passphrase does not authenticate evidence. Runs record the endpoint
+# and ledger so every transaction hash can be rechecked against an independent RPC or explorer.
+https://soroban-testnet.stellar.org
