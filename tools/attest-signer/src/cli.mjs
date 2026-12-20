@@ -10,8 +10,10 @@ import { Refusal, refuse } from './errors.mjs'
 import { parseStrictJson } from './strict-json.mjs'
 import { validateProfile } from './request.mjs'
 import { buildCanonical, computeUid, parseExpectedPubkey, requireExplicitNonce, signCanonical, validateCanonical } from './core.mjs'
-import { verifyIssuanceEvents } from './event.mjs'
+import { verifyIssuanceEvents, verifyRevocationEvents } from './event.mjs'
 import { readSecretFromStdin } from './secret.mjs'
+import { keygen, pubkeyDocument } from './keys.mjs'
+import { MAX_DEFINITION_BYTES, schemaUid } from './schema.mjs'
 import { MAX_EVENTS_BYTES, MAX_JSON_BYTES, NODE_VERSION, TOOL } from './constants.mjs'
 
 export const USAGE = `usage:
@@ -19,16 +21,24 @@ export const USAGE = `usage:
   ${TOOL} sign         --request <canonical.json> --schema-profile <profile.json> --nonce <u64> --expect-pubkey <g2 hex> < secret
   ${TOOL} uid          --request <canonical-or-signed.json> [--expect <uid hex>]
   ${TOOL} verify-event --request <canonical-or-signed.json> --events <events.b64> --tx-hash <hex>
+  ${TOOL} verify-revoke-event --request <canonical-or-signed.json> --events <events.b64> --tx-hash <hex>
+  ${TOOL} schema-uid   --definition-file <file> --authority <G...> --revocable true|false
+  ${TOOL} pubkey       [--expect-pubkey <g2 hex>] < secret
+  ${TOOL} keygen       | <pipe into the Keychain>
 
 Testnet only. Offline: no network, no transaction submission. The BLS secret is
 read from stdin only (a pipe, or an owner-only 0600/0400 file), never from
-arguments. Each option may be given once.`
+arguments; keygen writes a new secret only to a pipe. Each option may be given once.`
 
 const COMMANDS = {
   message: { network: true, request: true, 'schema-profile': true, nonce: true },
   sign: { request: true, 'schema-profile': true, nonce: true, 'expect-pubkey': true },
   uid: { request: true, expect: false },
   'verify-event': { request: true, events: true, 'tx-hash': true },
+  'verify-revoke-event': { request: true, events: true, 'tx-hash': true },
+  'schema-uid': { 'definition-file': true, authority: true, revocable: true },
+  pubkey: { 'expect-pubkey': false },
+  keygen: {},
 }
 // Options whose value may legitimately be a 64-hex string.
 const HEX64_OPTIONS = new Set(['--expect', '--tx-hash'])
@@ -162,9 +172,25 @@ export function run(argv, io = {}) {
   if (cmd === 'uid') {
     return json(computeUid(readJson(values.request, 'request'), values.expect))
   }
-  // verify-event
+  if (cmd === 'schema-uid') {
+    return json(schemaUid(readText(values['definition-file'], MAX_DEFINITION_BYTES, 'schema definition'), values.authority, values.revocable))
+  }
+  if (cmd === 'pubkey') {
+    if (values['expect-pubkey'] !== undefined) parseExpectedPubkey(values['expect-pubkey'])
+    const secret = readSecret()
+    try {
+      return json(pubkeyDocument(secret, values['expect-pubkey']))
+    } finally {
+      secret.fill(0)
+    }
+  }
+  if (cmd === 'keygen') {
+    ;(io.keygen ?? keygen)()
+    return ''
+  }
   const events = readText(values.events, MAX_EVENTS_BYTES, 'events')
-  return json(verifyIssuanceEvents(readJson(values.request, 'request'), events, values['tx-hash']))
+  const verify = cmd === 'verify-event' ? verifyIssuanceEvents : verifyRevocationEvents
+  return json(verify(readJson(values.request, 'request'), events, values['tx-hash']))
 }
 
 export function main(argv, io = {}) {

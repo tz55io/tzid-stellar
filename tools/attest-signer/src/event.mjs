@@ -9,10 +9,18 @@
 // the live field location is a TASK-013 qualification item. The tool never
 // contacts the network.
 //
-// Event layout (pinned Attest source c0c4529b, events.rs publish_attestation_event):
-//   topics = (Symbol "ATTEST", Symbol "CREATE")
-//   data   = (uid: BytesN<32>, schema_uid: BytesN<32>, subject: Address,
-//             attester: Address, value: String, nonce: u64, timestamp: u64)
+// Event layouts (pinned Attest source c0c4529b, events.rs):
+//   issuance (publish_attestation_event):
+//     topics = (Symbol "ATTEST", Symbol "CREATE")
+//     data   = (uid: BytesN<32>, schema_uid: BytesN<32>, subject: Address,
+//               attester: Address, value: String, nonce: u64, timestamp: u64)
+//   direct revocation (publish_revocation_event), `verify-revoke-event`:
+//     topics = (Symbol "ATTEST", Symbol "REVOKE")
+//     data   = (uid: BytesN<32>, schema_uid: BytesN<32>, subject: Address,
+//               attester: Address, revoked: bool, revocation_time: u64)
+//   The revocation layout is verified locally against events encoded with the
+//   SDK from that source definition only; no host-generated or live REVOKE
+//   event has been checked yet.
 
 import { Address, StrKey, xdr } from '@stellar/stellar-sdk/base'
 
@@ -49,10 +57,28 @@ function eventContract(ev) {
   return id ? StrKey.encodeContract(Buffer.from(id)) : null
 }
 
-function isIssuanceEvent(ev) {
+function isAttestEvent(ev, action) {
   if (ev.type().name !== 'contract' || ev.body().switch() !== 0) return false
   const topics = ev.body().v0().topics()
-  return topics.length === 2 && isSym(topics[0], 'ATTEST') && isSym(topics[1], 'CREATE')
+  return topics.length === 2 && isSym(topics[0], 'ATTEST') && isSym(topics[1], action)
+}
+
+// Exactly one ATTEST/<action> event from the allowlisted contract, with a data
+// tuple of the expected field types.
+function singleEvent(events, contractId, action, expectKinds) {
+  const matches = []
+  events.forEach((ev, index) => {
+    if (isAttestEvent(ev, action) && eventContract(ev) === contractId) matches.push({ ev, index })
+  })
+  if (matches.length === 0) refuse('E_EVENT_MISSING', `no ATTEST/${action} event from the allowlisted contract`)
+  if (matches.length > 1) refuse('E_EVENT_AMBIGUOUS', `more than one ATTEST/${action} event from the contract`)
+  const { ev, index } = matches[0]
+  const data = ev.body().v0().data()
+  if (kind(data) !== 'scvVec' || !data.vec() || data.vec().length !== expectKinds.length) {
+    refuse('E_EVENT', `event data is not the ${expectKinds.length}-field ${action === 'CREATE' ? 'issuance' : 'revocation'} tuple`)
+  }
+  data.vec().forEach((v, i) => { if (kind(v) !== expectKinds[i]) refuse('E_EVENT', 'event data has unexpected field types') })
+  return { fields: data.vec(), index }
 }
 
 export function verifyIssuanceEvents(canonicalObj, eventsText, txHash) {
@@ -60,20 +86,10 @@ export function verifyIssuanceEvents(canonicalObj, eventsText, txHash) {
   const { r, d } = validateCanonical(canonicalObj, { allowSigned: true })
   const events = parseEventLines(eventsText)
 
-  const matches = []
-  events.forEach((ev, index) => {
-    if (isIssuanceEvent(ev) && eventContract(ev) === r.contract_id) matches.push({ ev, index })
-  })
-  if (matches.length === 0) refuse('E_EVENT_MISSING', 'no ATTEST/CREATE event from the allowlisted contract')
-  if (matches.length > 1) refuse('E_EVENT_AMBIGUOUS', 'more than one ATTEST/CREATE event from the contract')
-  const { ev, index } = matches[0]
-
-  const data = ev.body().v0().data()
+  const { fields, index } = singleEvent(events, r.contract_id, 'CREATE',
+    ['scvBytes', 'scvBytes', 'scvAddress', 'scvAddress', 'scvString', 'scvU64', 'scvU64'])
   const mismatch = (what) => refuse('E_EVENT_MISMATCH', `event ${what} does not match the request`)
-  if (kind(data) !== 'scvVec' || !data.vec() || data.vec().length !== 7) refuse('E_EVENT', 'event data is not the 7-field issuance tuple')
-  const [uid, schema, subject, attester, value, nonce, timestamp] = data.vec()
-  const expectKinds = ['scvBytes', 'scvBytes', 'scvAddress', 'scvAddress', 'scvString', 'scvU64', 'scvU64']
-  data.vec().forEach((v, i) => { if (kind(v) !== expectKinds[i]) refuse('E_EVENT', 'event data has unexpected field types') })
+  const [uid, schema, subject, attester, value, nonce, timestamp] = fields
 
   if (uid.bytes().length !== 32 || uid.bytes().toString('hex') !== d.attestation_uid_hex) mismatch('UID')
   if (schema.bytes().length !== 32 || !schema.bytes().equals(r.schema_uid)) mismatch('schema_uid')
@@ -93,6 +109,37 @@ export function verifyIssuanceEvents(canonicalObj, eventsText, txHash) {
     attestation_uid_hex: d.attestation_uid_hex,
     nonce: r.nonce.toString(),
     ledger_timestamp: ts.toString(),
+    event_index: String(index),
+    events_total: String(events.length),
+    confirmation: 'asserted-by-caller',
+  }
+}
+
+// `verify-revoke-event`: after a confirmed direct revoke(attester, uid), verify
+// the ATTEST/REVOKE event against the original issuance document. As for
+// issuance, the caller asserts the transaction's confirmation and provenance.
+export function verifyRevocationEvents(canonicalObj, eventsText, txHash) {
+  parseHex('--tx-hash', txHash, 32)
+  const { r, d } = validateCanonical(canonicalObj, { allowSigned: true })
+  const events = parseEventLines(eventsText)
+  const { fields, index } = singleEvent(events, r.contract_id, 'REVOKE',
+    ['scvBytes', 'scvBytes', 'scvAddress', 'scvAddress', 'scvBool', 'scvU64'])
+  const mismatch = (what) => refuse('E_EVENT_MISMATCH', `revocation event ${what} does not match the issuance`)
+  const [uid, schema, subject, attester, revoked, time] = fields
+  if (uid.bytes().length !== 32 || uid.bytes().toString('hex') !== d.attestation_uid_hex) mismatch('UID')
+  if (schema.bytes().length !== 32 || !schema.bytes().equals(r.schema_uid)) mismatch('schema_uid')
+  if (Address.fromScVal(subject).toString() !== r.subject) mismatch('subject')
+  if (Address.fromScVal(attester).toString() !== r.attester) mismatch('attester')
+  if (revoked.b() !== true) refuse('E_EVENT_MISMATCH', 'revocation event does not mark the attestation as revoked')
+  const ts = BigInt(time.u64().toString())
+  if (ts === 0n) refuse('E_EVENT_MISMATCH', 'revocation event has no revocation time')
+  return {
+    format: FORMAT.revokeEvent,
+    result: 'VERIFIED',
+    tx_hash: txHash,
+    contract_id: r.contract_id,
+    attestation_uid_hex: d.attestation_uid_hex,
+    revocation_time: ts.toString(),
     event_index: String(index),
     events_total: String(events.length),
     confirmation: 'asserted-by-caller',

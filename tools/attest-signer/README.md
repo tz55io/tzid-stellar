@@ -11,7 +11,7 @@
 
 - It has no network code, no RPC, no Horizon client, no simulation and no transaction submission. An application-level guard also blocks network modules in its process (see "Offline guarantee"). That guard is not an operating-system sandbox.
 - It never holds a Stellar account secret.
-- Reading the attester nonce, submitting `attest_by_delegation` and fetching the confirmed transaction are the gated TASK-025 scripts' job, done with the Stellar CLI. They call this tool as a pure step in between.
+- Reading the attester nonce, submitting `attest_by_delegation` and fetching the confirmed transaction are the job of the gated script `scripts/attest/attest.sh`, done with the Stellar CLI. It calls this tool as a pure step in between.
 
 The cryptography comes only from upstream code. The tool uses four pure functions from the official Attest SDK 3.0.0, pinned to commit `c0c4529b` and vendored with provenance under `vendor/attest-sdk-3.0.0/`:
 
@@ -70,7 +70,26 @@ $B uid --request signed.json [--expect "$UID_HEX"]
 
 # 4. After a confirmed submission: verify the issuance event
 $B verify-event --request signed.json --events events.b64 --tx-hash "$TX_HASH"
+
+# 5. After a confirmed direct revoke(attester, uid): verify the ATTEST/REVOKE event
+$B verify-revoke-event --request signed.json --events events.b64 --tx-hash "$TX_HASH"
+
+# Schema UID before registration (no resolver; authority = the registering account)
+$B schema-uid --definition-file schema-definition.txt --authority "$G" --revocable true
+
+# Key ceremony (TASK-024): a new secret goes only to a pipe; the public key is derived from stdin
+$B keygen | <pipe into the Keychain>
+security find-generic-password -s "$SERVICE" -a "$ALIAS" -w | $B pubkey [--expect-pubkey "$G2_PUBKEY_HEX"]
 ```
+
+- **`keygen`** writes 64 hex characters and a newline, and only when stdout is a pipe (a FIFO).
+  - A terminal, a file or a socket is refused before any key is generated.
+  - The key comes from `@noble/curves` (`bls12_381.utils.randomSecretKey`). It is checked with the same rules as every secret input, and its buffers are zeroed after use (best effort).
+- **`pubkey`** reads the secret like `sign` does. It refuses the public test-vector key, and checks `--expect-pubkey` if given.
+- **`schema-uid`** reproduces the contract's `generate_schema_uid`. It equals both contract-generated UIDs in the fixture (revocable and non-revocable).
+  - The definition is used byte for byte: one line of printable ASCII, with no trailing newline.
+- **`verify-revoke-event`** checks the `(uid, schema_uid, subject, attester, revoked, revocation_time)` tuple, with the same rules as `verify-event`.
+  - It was verified locally against events encoded from the pinned source's layout. No live or host-generated `REVOKE` event has been checked yet.
 
 ### Inputs
 
@@ -238,7 +257,7 @@ The tool proves **internal consistency**, not authorization. Read this before wr
   - `--tx-hash` is echoed, not checked: the tool cannot tell which transaction the events came from.
   - The output records `"confirmation": "asserted-by-caller"`.
 
-**Required of the future gated integration scripts.** These are not implemented here, and they are not authorized yet. Before relying on any output of this tool, the scripts must independently verify each of the following:
+**Required of the gated integration script.** These checks are implemented by `scripts/attest/attest.sh` (its README maps each one to code). Before relying on any output of this tool, the script must independently verify each of the following:
 
 1. **Schema profile.** The profile used is the trusted, reviewed profile for the registered schema. Compare its SHA-256 against a pinned value, not against the document.
 2. **Attester.** The attester is the expected, dedicated attester account.
@@ -265,7 +284,7 @@ The tool proves **internal consistency**, not authorization. Read this before wr
   - abandon that attester address;
   - register a new attester;
   - revoke the affected attestations directly.
-- **Not authorized now:** generating a key, registering one, and accessing any real key.
+- **Ceremony:** `keygen` piped into the Keychain, `pubkey` to derive and check the public key, then `scripts/attest/attest.sh register-bls-key`. Each step is founder-executed and needs its own authorization.
 
 ## Revocation (D5)
 
@@ -286,6 +305,7 @@ node --test "test/*.test.mjs"
 | `event.test.mjs` | `verify-event` against host-generated `ATTEST/CREATE` events, including every mismatch and every malformed case |
 | `cli.test.mjs` | The spawned CLI: secret input and owner-only file modes, argument guard, repeated options, bounded regular-file reads, refusals, network guard, the runtime module graph, and secret-leak scanning of all output |
 | `trust-boundary.test.mjs` | Documented limitations (M-01): the modified profile hash, the self-asserted key, the uncovered attester, and the caller-asserted transaction and confirmation |
+| `issuance.test.mjs` | `schema-uid` against the contract-generated UIDs; `pubkey`; `keygen` (pipe only, fresh valid scalars, zeroed buffers); `verify-revoke-event` with every mismatch |
 | `supply-chain.test.mjs` | Lockfile (45 packages), the approved overrides, package policy, vendored hashes, fixture pins, the static import and low-level API allowlist, and the gitleaks exception's shape and patterns |
 
 Fixtures and their provenance are documented in `test/fixtures/README.md`.

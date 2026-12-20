@@ -40,6 +40,9 @@ export const FORMAT = Object.freeze({
   signed: 'tzid-attest-signer/signed-v1',
   uid: 'tzid-attest-signer/uid-v1',
   event: 'tzid-attest-signer/event-verification-v1',
+  revokeEvent: 'tzid-attest-signer/revocation-event-verification-v1',
+  pubkey: 'tzid-attest-signer/bls-pubkey-v1',
+  schemaUid: 'tzid-attest-signer/schema-uid-v1',
 })
 
 // Size limits for every file the tool reads.
