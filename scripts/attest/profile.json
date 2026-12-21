@@ -1,0 +1,9 @@
+{
+  "format": "tzid-attest-signer/schema-profile-v1",
+  "schema_uid": "01eb9534e44bc818cbc5c212aa9de4b77de7ff2c7d9087f16a2f6d4c2852ed7a",
+  "label": "TZ55 Instawards eligibility",
+  "max_value_bytes": "64",
+  "allowed_values": [
+    "{\"eligible\":true}"
+  ]
+}
