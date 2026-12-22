@@ -24,7 +24,8 @@ extern crate std;
 
 use crate::testkit::*;
 use crate::{Participant, ParticipantStatus, PolicyError};
-use soroban_sdk::{testutils::Address as _, testutils::Events as _, Address, BytesN, Error, Symbol};
+use crate::test::unauthorized_address;
+use soroban_sdk::{testutils::Address as _, testutils::Events as _, vec, xdr::ScErrorType, Address, BytesN, Error, IntoVal, Symbol};
 use stellar_tokens::rwa::RWAError;
 
 /// The definitive rejection of the SEP-57 interface (304).
@@ -119,7 +120,9 @@ scenarios!(
     adv_source_unavailable_is_inconclusive_and_never_blocks_the_other_source,
     adv_batch_with_one_ineligible_recipient_is_rolled_back_entirely,
     adv_refused_delegated_transfer_consumes_no_allowance,
+    adv_privileged_policy_entrypoints_refuse_no_signer_and_wrong_signers,
     obs_recover_balance_moves_nothing,
+    obs_forced_transfer_verifies_the_recipient_only,
 );
 
 /// The policy WASM under the REAL variants is the approved artifact (digest checked).
@@ -418,6 +421,116 @@ fn adv_refused_delegated_transfer_consumes_no_allowance(k: Policy) {
     h.issue_tzid(&w, TZID_EXPIRY);
     t.transfer_from(&spender, &s, &w, 10).unwrap();
     assert_eq!((t.state(&[&s, &w]), t.tc().allowance(&s, &spender)), ((std::vec![90, 10], 100), 40));
+}
+
+/// A genuine authorization failure: not a contract error, and the host's authorization
+/// diagnostic names `who` as the missing signer.
+fn unauthorized<T: core::fmt::Debug>(h: &Harness, r: Result<T, Error>, who: &Address, what: &str) {
+    let err = r.expect_err(what);
+    assert!(!err.is_type(ScErrorType::Contract), "{what}: an authorization failure, not a contract error ({err:?})");
+    assert_eq!(unauthorized_address(&h.e), Some(who.clone()), "{what}: the host names the missing signer");
+}
+
+/// AT-01 to AT-03, AT-15, AT-18 and task-002 ground rule 1 (every privileged entrypoint
+/// refuses no signer and a wrong signer), on the policy deployed for a real token, in both
+/// variants. Adds to the native unit tests: the REAL WASM, the wrong-signer case of
+/// `set_attest_source`, the token manager (role separation) and another token's operator
+/// (authority isolation). Each refusal leaves the configuration or the participant state
+/// unchanged, and the correct signers then succeed (control).
+fn adv_privileged_policy_entrypoints_refuse_no_signer_and_wrong_signers(k: Policy) {
+    let h = Harness::new(k);
+    let e = &h.e;
+    let (t, u) = (h.token("Instawards A"), h.token("Instawards B"));
+    let pc = t.pc();
+    let x = Address::generate(e);
+    let xs = vec![e, x.clone()];
+
+    // Admin entrypoints: no signer, the operator, the token manager, token B's admin.
+    let config = || (pc.is_operator(&x), pc.is_operator(&t.op), pc.tzid_source(), pc.attest_source());
+    let before = config();
+    for wrong in [None, Some(&t.op), Some(&t.manager), Some(&u.admin)] {
+        let s: std::vec::Vec<&Address> = wrong.into_iter().collect();
+        let what = |f: &str| std::format!("{f} signed by {wrong:?}");
+        let r = h.signed(&s, &t.policy, "add_operator", (x.clone(),).into_val(e), || outcome(pc.try_add_operator(&x)));
+        unauthorized(&h, r, &t.admin, &what("add_operator"));
+        let r = h.signed(&s, &t.policy, "remove_operator", (t.op.clone(),).into_val(e), || outcome(pc.try_remove_operator(&t.op)));
+        unauthorized(&h, r, &t.admin, &what("remove_operator"));
+        let args = (h.tzid.clone(), xs.clone(), h.scope.clone()).into_val(e);
+        let r = h.signed(&s, &t.policy, "set_tzid_source", args, || outcome(pc.try_set_tzid_source(&h.tzid, &xs, &h.scope)));
+        unauthorized(&h, r, &t.admin, &what("set_tzid_source"));
+        let args = (h.attest.clone(), xs.clone(), h.schema.clone(), h.value.clone()).into_val(e);
+        let r = h.signed(&s, &t.policy, "set_attest_source", args, || outcome(pc.try_set_attest_source(&h.attest, &xs, &h.schema, &h.value)));
+        unauthorized(&h, r, &t.admin, &what("set_attest_source"));
+        assert_eq!(config(), before, "{wrong:?}: configuration unchanged");
+    }
+    t.set_attesters(&[&h.attester, &x]); // control: the admin alone succeeds
+    assert_eq!(pc.attest_source().unwrap().attesters, vec![e, h.attester.clone(), x.clone()]);
+
+    // Operator entrypoints. Missing signatures: genuine authorization failures. A caller
+    // without the role in THIS instance (the admin, the token manager, token B's operator),
+    // even with complete signatures: `NotOperator`.
+    let not_operator = policy_error(PolicyError::NotOperator);
+    let outsiders = [(&t.admin, "the admin without the role"), (&t.manager, "the token manager"), (&u.op, "token B's operator")];
+    let (p, w1, w2) = (pid(e, 1), Address::generate(e), Address::generate(e));
+    for f in ["enroll_participant", "link_wallet"] {
+        if f == "link_wallet" {
+            t.enroll(&p, &w1, None).unwrap();
+        }
+        let w = if f == "link_wallet" { &w2 } else { &w1 };
+        let bind = |op: &Address, signers: &[&Address]| {
+            let args = (op.clone(), p.clone(), w.clone(), None::<BytesN<32>>).into_val(e);
+            h.signed(signers, &t.policy, f, args, || match f {
+                "enroll_participant" => outcome(pc.try_enroll_participant(op, &p, w, &None)),
+                _ => outcome(pc.try_link_wallet(op, &p, w, &None)),
+            })
+        };
+        unauthorized(&h, bind(&t.op, &[]), &t.op, &std::format!("{f}: no signer"));
+        unauthorized(&h, bind(&t.op, &[w]), &t.op, &std::format!("{f}: the wallet alone"));
+        unauthorized(&h, bind(&t.op, &[&t.op]), w, &std::format!("{f}: the operator alone"));
+        for (who, label) in outsiders {
+            assert_eq!(bind(who, &[who, w]), Err(not_operator), "{f} by {label}");
+        }
+        assert_eq!(pc.wallet_participant(w), None, "{f}: nothing bound");
+    }
+    assert_eq!(pc.participant(&p), Some(Participant { status: ParticipantStatus::Active, wallets: 1 }), "count unchanged");
+    t.link(&p, &w2, None).unwrap(); // control
+
+    // UID replacement on the fixture subject's wallet (linked without a UID).
+    t.link(&p, &h.subject, None).unwrap();
+    let replace = |op: &Address, signers: &[&Address]| {
+        let args = (op.clone(), h.subject.clone(), h.uid.clone()).into_val(e);
+        h.signed(signers, &t.policy, "set_attest_uid", args, || outcome(pc.try_set_attest_uid(op, &h.subject, &h.uid)))
+    };
+    unauthorized(&h, replace(&t.op, &[]), &t.op, "set_attest_uid: no signer");
+    unauthorized(&h, replace(&t.op, &[&w1]), &t.op, "set_attest_uid: another wallet of the participant");
+    for (who, label) in outsiders {
+        assert_eq!(replace(who, &[who]), Err(not_operator), "set_attest_uid by {label}");
+    }
+    assert_eq!(pc.attest_ref(&h.subject), None, "UID slot unchanged");
+    replace(&t.op, &[&t.op]).unwrap(); // control: the operator alone
+    assert_eq!(pc.attest_ref(&h.subject).unwrap().uid, h.uid);
+}
+
+/// OBSERVATIONAL (OQ-F1 neighbourhood, T-05b): the reference token's `forced_transfer`
+/// verifies the recipient only (OpenZeppelin 7aa47cd: "`from` is intentionally skipped").
+/// A forced transfer into an unlinked or credential-less wallet is refused with the policy's
+/// error; one out of a wallet whose credential was revoked is accepted.
+fn obs_forced_transfer_verifies_the_recipient_only(k: Policy) {
+    let h = Harness::new(k);
+    let t = h.token("Instawards A");
+    let s = funded_sender(&t, 9, 100);
+    let w = enrolled(&t, 1); // no credential yet
+    let stranger = Address::generate(&h.e);
+    h.issue_tzid(&stranger, TZID_EXPIRY); // a credential, but no link
+    refused(&t, &[&s, &stranger], policy_error(PolicyError::WalletNotLinked), "forced transfer to an unlinked wallet", || {
+        t.forced_transfer(&s, &stranger, 10)
+    });
+    refused(&t, &[&s, &w], not_verified(), "forced transfer to a wallet without a credential", || t.forced_transfer(&s, &w, 10));
+    h.issue_tzid(&w, TZID_EXPIRY);
+    h.revoke_tzid(&s);
+    refused(&t, &[&s, &w], not_verified(), "ordinary transfer by the revoked sender", || t.transfer(&s, &w, 10));
+    t.forced_transfer(&s, &w, 10).unwrap();
+    assert_eq!(t.state(&[&s, &w]), (std::vec![90, 10], 100), "the forced transfer out of the revoked wallet moved");
 }
 
 /// OBSERVATIONAL (recovery is out of scope, SOW p.3): with no recovery target, the token's

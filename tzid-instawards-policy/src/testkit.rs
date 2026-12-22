@@ -12,7 +12,7 @@
 //! Authorization:
 //! - Calls under test run with exact authorization trees and assert the recorded signers:
 //!   policy administration and enrollment, and the token's `mint`, `batch_mint`, `transfer`,
-//!   `batch_transfer`, `approve` and `transfer_from`.
+//!   `batch_transfer`, `approve`, `transfer_from` and `forced_transfer`.
 //! - The exception is the Attest fixture subject, a G-account without a private key, which
 //!   exact trees cannot represent. Its calls use the recording mock and assert the recorded
 //!   signers (accepted practice in `test_attest_v2.rs`).
@@ -309,6 +309,12 @@ impl Token<'_> {
     pub fn transfer_from(&self, spender: &Address, from: &Address, to: &Address, amount: i128) -> Result<(), Error> {
         let args = (spender.clone(), from.clone(), to.clone(), amount).into_val(&self.h.e);
         self.h.signed(&[spender], &self.token, "transfer_from", args, || outcome(self.tc().try_transfer_from(spender, from, to, &amount)))
+    }
+
+    /// `forced_transfer` by the token manager (exact authorization).
+    pub fn forced_transfer(&self, from: &Address, to: &Address, amount: i128) -> Result<(), Error> {
+        let args = (from.clone(), to.clone(), amount, self.manager.clone()).into_val(&self.h.e);
+        self.h.signed(&[&self.manager], &self.token, "forced_transfer", args, || outcome(self.tc().try_forced_transfer(from, to, &amount, &self.manager)))
     }
 
     /// Balances of `accounts` and the total supply.
