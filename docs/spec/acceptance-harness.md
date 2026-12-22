@@ -2,6 +2,7 @@
 
 - **Scope:** SOW acceptance A1-A4 (pp.3-4) and the required negative cases, through the unmodified OpenZeppelin reference token, plus the Q0-independent TASK-008 adversarial cases.
 - **Not covered here:** suspension, reactivation and the compliance hooks. They wait for written SDF confirmation of Q0 (TASK-007, TASK-015.D2), and the harness does not simulate them. There are no Testnet transactions; live evidence is produced by TASK-009, TASK-013 and TASK-025.
+- **Threat-to-test matrix and coverage:** `adversarial-matrix.md` (TASK-008).
 - **Code:**
   - `tzid-instawards-policy/src/testkit.rs` holds the fixtures;
   - `tzid-instawards-policy/src/test_acceptance.rs` holds the scenarios.
@@ -72,6 +73,8 @@ The fixture subject is the one exception. Exact trees cannot represent it, so it
 | TASK-008: batch with one unlinked recipient | `batch_mint`, `batch_transfer` | 702; earlier items rolled back |
 | TASK-008: delegated transfer to an ineligible wallet | `transfer_from` | 702 or 304; no allowance consumed. The token does not verify the spender (observational). |
 | Observational: `recover_balance` (out of scope, SOW p.3) | `recover_balance` | 313 `IdentityMismatch`; nothing moves |
+| TASK-008: every privileged policy entrypoint with no signer, a wrong signer, or a caller without the role (the admin, the token manager, another token's operator) | the 4 admin and 3 operator entrypoints | authorization failure naming the missing signer, or 701 `NotOperator`; nothing changes; the correct signers then succeed |
+| Observational: `forced_transfer` (the token verifies the recipient only) | `forced_transfer` | 702 or 304 into an unlinked or credential-less wallet; accepted out of a revoked wallet |
 
 ## Pending (Q0)
 
