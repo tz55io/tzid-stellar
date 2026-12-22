@@ -9,7 +9,11 @@
 //! 1. Resolve the wallet (reviewed `storage::resolve`): unlinked -> `WalletNotLinked`;
 //!    a link without a fully enrolled participant -> `StateMissing`. A credential alone
 //!    never makes a wallet eligible (C4).
-//! 2. Participant status: exhaustive, no default. Suspension is NOT implemented (Q0).
+//! 2. Participant status: exhaustive, no default. `Suspended` is accepted HERE on purpose
+//!    (TASK-007, decisions D-1 and D-3 of policy spec §12): the reference token also verifies
+//!    the SENDER, and suspension blocks receipts only, so it is enforced in this contract's
+//!    compliance hooks (`compliance.rs`) on the recipient. A direct `verify_identity` call
+//!    alone therefore does not establish complete receipt eligibility (D-3).
 //! 3. Sources, fixed order with short-circuit (decision D-2): TZID, then Attest only when
 //!    TZID gave no positive result. Each source yields an `Outcome`.
 //! 4. No `Valid` outcome: reject with `rejection(tzid, attest)`.
@@ -52,10 +56,18 @@ pub enum Outcome {
 pub fn verify(e: &Env, account: &Address) {
     let (_participant, record) = storage::resolve(e, account);
     match record.status {
-        // Exhaustive on purpose: adding a status (TASK-007, only after written SDF
-        // confirmation of Q0) must not compile until this path decides how to treat it.
+        // Exhaustive on purpose: a new status must not compile until this path decides.
         ParticipantStatus::Active => {}
+        // D-1, D-3: enforced on receipts by the compliance hooks, never here (step 2).
+        ParticipantStatus::Suspended => {}
     }
+    require_credential(e, account);
+}
+
+/// Steps 3 and 4 for an already resolved, linked `account`: returns when some source gives a
+/// positive result, panics with `rejection(tzid, attest)` otherwise. Also the credential
+/// check of `reactivate` (PD-S3). Read-only.
+pub fn require_credential(e: &Env, account: &Address) {
     let t = tzid_outcome(e, account);
     if t == Outcome::Valid {
         return;

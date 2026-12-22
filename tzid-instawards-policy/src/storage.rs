@@ -33,10 +33,14 @@ pub const TTL_EXTEND_TO: u32 = 30 * DAY_IN_LEDGERS;
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ParticipantStatus {
-    /// The only status written by TASK-006. `Suspended` is added by TASK-007, which is
-    /// gated on written SDF confirmation of the suspension architecture (Q0). Any stored
-    /// value that does not decode fails closed.
+    /// Written at first enrollment and by `reactivate`.
     Active,
+    /// TASK-007: written only by `suspend`. New receipts by every wallet linked to the
+    /// participant, including wallets linked later, are refused by the compliance hooks of
+    /// this instance (this token only). Sending stays possible. Suspension is a value of this
+    /// field, never the absence of an entry; any stored value that does not decode fails
+    /// closed.
+    Suspended,
 }
 
 #[contracttype]
@@ -173,6 +177,21 @@ pub fn touch_participant(e: &Env, p: &BytesN<32>, wallet: &Address) {
     e.storage().persistent().extend_ttl(&Key::Participant(p.clone()), TTL_THRESHOLD, TTL_EXTEND_TO);
     e.storage().persistent().extend_ttl(&Key::Enrolled(p.clone()), TTL_THRESHOLD, TTL_EXTEND_TO);
     e.storage().persistent().extend_ttl(&Key::Link(wallet.clone()), TTL_THRESHOLD, TTL_EXTEND_TO);
+}
+
+/// Extends the TTL of a participant's enrollment marker on a write that does not rewrite it
+/// (`suspend`, which names no wallet).
+pub fn touch_marker(e: &Env, p: &BytesN<32>) {
+    e.storage().persistent().extend_ttl(&Key::Enrolled(p.clone()), TTL_THRESHOLD, TTL_EXTEND_TO);
+}
+
+/// The record of an enrolled participant, for the suspension entrypoints: never enrolled ->
+/// `ParticipantNotEnrolled`; inconsistent -> `StateMissing` (via `enrollment_state`).
+pub fn enrolled_record(e: &Env, p: &BytesN<32>) -> Participant {
+    match enrollment_state(e, p) {
+        EnrollmentState::Enrolled(r) => r,
+        EnrollmentState::NotEnrolled => panic_with_error!(e, PolicyError::ParticipantNotEnrolled),
+    }
 }
 
 /// Fail-closed resolution: unlinked -> WalletNotLinked; a link whose participant is not

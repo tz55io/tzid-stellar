@@ -38,6 +38,20 @@ pub enum PolicyError {
     SourceUnavailable = 721,
     /// Neither the TZID nor the Attest source is configured (fail closed).
     NoSourceConfigured = 722,
-    /// The OpenZeppelin claim-topics registry is not used by this verifier.
+    /// The OpenZeppelin claim-topics registry is not used by this verifier; nor is the
+    /// compliance-module dispatcher binding (the hooks are pure checks, TASK-007).
     NotSupported = 723,
+    // ---- TASK-007 (token-scoped suspension, `ComplianceModule` hooks; D-1 of policy spec §12).
+    /// A receipt (mint, or a transfer of any kind) by a wallet whose participant is suspended
+    /// in this instance's token. Raised by the compliance hooks only, never by
+    /// `verify_identity` (D-1, D-3).
+    ParticipantSuspended = 724,
+    /// A compliance hook was called with a `token` other than this instance's token.
+    WrongToken = 725,
+    /// `suspend` of a participant that is already suspended.
+    AlreadySuspended = 726,
+    /// `reactivate` of a participant that is not suspended.
+    NotSuspended = 727,
+    /// `reactivate` named a credential wallet that is linked to another participant.
+    WalletNotOfParticipant = 728,
 }

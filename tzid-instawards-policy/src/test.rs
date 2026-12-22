@@ -82,7 +82,7 @@ fn escalated_auth_error() -> soroban_sdk::Error {
 
 /// The address named by the host's authorization-failure diagnostic event of the LAST
 /// top-level invocation (diagnostic events are reset on every invocation), if any.
-fn unauthorized_address(e: &Env) -> Option<Address> {
+pub(crate) fn unauthorized_address(e: &Env) -> Option<Address> {
     let events = e.host().get_diagnostic_events().ok()?;
     for ev in events.0.iter() {
         let ContractEventBody::V0(body) = &ev.event.body;

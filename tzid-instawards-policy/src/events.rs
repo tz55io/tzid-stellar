@@ -49,3 +49,21 @@ pub struct TzidSourceSet {
     pub contract: Address,
     pub scope: Symbol,
 }
+
+/// TASK-007: `suspend` (C7). `operator` is the acting operator, for audit (T-02d).
+#[contractevent(topics = ["participant_suspended"])]
+pub struct ParticipantSuspended {
+    #[topic]
+    pub participant: BytesN<32>,
+    pub operator: Address,
+}
+
+/// TASK-007: `reactivate` (C7). `wallet` is the linked wallet whose credential was valid at
+/// reactivation (PD-S3).
+#[contractevent(topics = ["participant_reactivated"])]
+pub struct ParticipantReactivated {
+    #[topic]
+    pub participant: BytesN<32>,
+    pub operator: Address,
+    pub wallet: Address,
+}

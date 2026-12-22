@@ -6,6 +6,7 @@
   - r2.1 applies only the non-blocking documentation correction C-02 from the closure review: TTL renewal occurs when the remaining TTL is at or below the threshold (§9). No interface or behaviour change.
   - **r3 (TASK-005):** adds the dual-source `IdentityVerifier` and the TZID source administration (§13), with the matching rows in §7, §8, §9 and §12. **Accepted** on 2026-12-15 for the Q0-independent implementation, after the independent Codex B review. The accepted r2.1 content is otherwise unchanged.
   - r3.1: status labels only (acceptance recorded in §13).
+  - **r4 (TASK-007 / TASK-015.D2): PROPOSED, under independent review.** Adds suspension, reactivation and the `ComplianceModule` hooks (§14), with the matching rows in §3, §7, §8 and §9. Implemented under founder decision FD-Q0 of 2026-12-22 (internal approval of Q0 option B). **Written SDF confirmation of Q0 is still pending**; nothing here states or implies it. The accepted r3.1 content is otherwise unchanged.
 - **Scope:** the part of the policy contract that is independent of the suspension architecture (Q0):
   - participant references;
   - permanent wallet binding;
@@ -13,8 +14,8 @@
   - Attest credential references;
   - roles needed for these;
   - errors, events, storage, TTL and the state model.
-- **Not in scope:**
-  - suspension (TASK-015.D2, only after written SDF confirmation);
+- **Not in scope (r3.1):**
+  - suspension (TASK-015.D2; r4 adds it in §14);
   - `IdentityVerifier` credential checks (TASK-005);
   - forced-transfer behaviour (open decision);
   - recovery (outside the grant).
@@ -84,7 +85,7 @@ The marker and the record are **independent** persistent entries.
 **Initialization invariants** (implemented; each one is tested, §10):
 - **I-1.** `enroll_participant` is the only call that writes a marker or creates a record. It writes the marker, the record `{Active, 1}` and the first link in one atomic transaction.
 - **I-2.** No entrypoint removes or rewrites a marker. No entrypoint removes a record or a link (G-4). There is no recovery entrypoint.
-- **I-3.** The status field is written only at creation, as `Active`. `link_wallet` increments `wallets` and keeps the status. `set_attest_uid` never writes the record. (D2 adds `Suspended`; a late link then inherits the participant's status.)
+- **I-3.** The status field is written only at creation, as `Active`. `link_wallet` increments `wallets` and keeps the status. `set_attest_uid` never writes the record. **r4:** `suspend` and `reactivate` (§14) are the only writers of `Suspended` and of the change back to `Active`; `link_wallet` keeps the status, so a late link inherits a suspension.
 - **I-4.** If exactly one of the two entries is present, every path fails with `StateMissing`, and nothing is re-created.
 - **I-5.** A wallet is linked to at most one participant per instance, permanently. `wallets` counts the links created for the participant and never exceeds 16. The simultaneous-loss residual below is the only exception.
 
@@ -184,6 +185,18 @@ The SOW's Testnet-reset fallback (self-deploying the official Attest contracts) 
 | 304 | `RWAError::IdentityVerificationFailed` (OpenZeppelin) | Every configured source answered definitively and none is valid |
 | 310 | `RWAError::ClaimTopicsAndIssuersNotSet` (OpenZeppelin) | `claim_topics_and_issuers()`: no registry is set |
 
+**Added by TASK-007 (r4, §14):**
+
+| Code | Name | Meaning |
+|---|---|---|
+| 724 | ParticipantSuspended | A receipt by a wallet whose participant is suspended; raised by the hooks only |
+| 725 | WrongToken | A hook called with a `token` other than the instance's token |
+| 726 | AlreadySuspended | `suspend` of a suspended participant |
+| 727 | NotSuspended | `reactivate` of an active participant |
+| 728 | WalletNotOfParticipant | `reactivate` named a wallet linked to another participant |
+
+723 `NotSupported` is also returned by `get_compliance_address` and `set_compliance_address` (no dispatcher binding).
+
 **A policy code is returned only where the contract itself detects the condition.**
 
 **`StateMissing` (703)** is reserved for **logical inconsistencies the contract detects**:
@@ -222,6 +235,8 @@ The test `event_topics_and_payloads_match_the_interface` pins every row against 
 | `operator_removed` | `["operator_removed", operator]` | `{}` | `remove_operator` |
 | `attest_source_set` | `["attest_source_set"]` | `{contract: Address, schema_uid: BytesN<32>}` | `set_attest_source` |
 | `tzid_source_set` (r3) | `["tzid_source_set"]` | `{contract: Address, scope: Symbol}` | `set_tzid_source` |
+| `participant_suspended` (r4) | `["participant_suspended", p]` | `{operator: Address}` | `suspend` |
+| `participant_reactivated` (r4) | `["participant_reactivated", p]` | `{operator: Address, wallet: Address}` | `reactivate` |
 
 - No events on reads or on rejected calls (PD-P2).
 
@@ -259,6 +274,9 @@ The test `event_topics_and_payloads_match_the_interface` pins every row against 
 | `enroll_participant` | `Enrolled(p)`, `Participant(p)`, `Link(wallet)`, `AttestUid(wallet)` if a UID was given | `Operator(operator)` and every entry written |
 | `link_wallet` | `Participant(p)`, `Link(wallet)`, `AttestUid(wallet)` if a UID was given | `Operator(operator)`, `Enrolled(p)`, `Participant(p)`, `Link(wallet)`, `AttestUid(wallet)` if a UID was given |
 | `set_attest_uid` | `AttestUid(wallet)` | `Operator(operator)`, `Enrolled(p)`, `Participant(p)`, `Link(wallet)`, `AttestUid(wallet)` |
+| `suspend` (r4) | `Participant(p)` | `Operator(operator)`, `Enrolled(p)`, `Participant(p)` |
+| `reactivate` (r4) | `Participant(p)` | `Operator(operator)`, `Enrolled(p)`, `Participant(p)`, `Link(wallet)`. The wallet's `AttestUid` slot is read only when TZID gave no positive result, and is not extended. |
+| hooks, `is_suspended` (r4) | nothing | nothing (pure; tested on the whole ledger) |
 
 **Not maintained by any write:**
 - the links and UID slots of the participant's **other** wallets;
@@ -319,7 +337,7 @@ Implementation tests in `tzid-instawards-policy`: **34/34 offline** (2026-12-15,
 **Later tasks:**
 - The release WASM: built with `stellar contract build`, with its hash recorded. Not produced under D1.
 - `IdentityVerifier` integration with the unmodified token (TASK-005/018).
-- Suspension (D2), including the late-wallet inheritance criterion (AT-33). It is structurally supported by I-3, but not verified until D2.
+- Suspension (D2), including the late-wallet inheritance criterion (AT-33): **r4, §14**.
 - Token and compliance wiring (TASK-019).
 - **End-to-end cross-token suspension isolation (AT-29).** The instance isolation above is necessary, but it does not prove that a token is wired to the intended instance only.
 
@@ -399,3 +417,53 @@ Implementation tests in `tzid-instawards-policy`: **34/34 offline** (2026-12-15,
 **Mutation checks** (scratch copy, 12 mutations, all caught): `attest::validated` on the eligibility path; order swapped; a plain non-`try_` TZID call; every Attest error as unavailability; `SourceUnavailable` only when every source is unavailable; TTL extension on the read path; enrollment not required; TZID checked for another account; Attest acceptance rules skipped; TZID source admin check removed; an event on verification; duplicate issuers accepted.
 
 **Live qualification and later tasks:** archived source entries, footprint drift between simulation and submission, and the budget of two cross-contract reads plus up to 8 issuer calls on Testnet (TASK-013, TASK-025); the full wiring check (TASK-019); suspension (TASK-007, after written SDF confirmation).
+
+## 14. Suspension, reactivation and compliance hooks (TASK-007 / TASK-015.D2; r4, PROPOSED)
+
+**Basis.** Q0 option B (policy spec §12): founder decision FD-Q0 of 2026-12-22 approved the architecture internally. **Written SDF confirmation is still pending.** D-1 to D-4 apply unchanged. Implementation: `tzid-instawards-policy/src/lib.rs` (entrypoints, `ComplianceModule` impl) and `src/compliance.rs` (hook rules). The reference token and compliance are unmodified.
+
+**Entrypoints.**
+
+| Entrypoint | Authorization (§2 order) | Preconditions, in order | Writes | Event |
+|---|---|---|---|---|
+| `suspend(operator, p)` | membership, then `operator.require_auth()` | `p` enrolled (`ParticipantNotEnrolled` 720; inconsistent → `StateMissing` 703); `Active` (else `AlreadySuspended` 726) | `Participant(p).status = Suspended` | `participant_suspended` |
+| `reactivate(operator, p, wallet)` | membership, then `operator.require_auth()` | `p` enrolled (720 / 703); `Suspended` (else `NotSuspended` 727); `wallet` linked (702 / 703) **to `p`** (else `WalletNotOfParticipant` 728); `wallet` has a valid credential now, decided exactly as `verify_identity` steps 3-4 (TZID then Attest; else 304, 721 or 722) | `Participant(p).status = Active` | `participant_reactivated` |
+| `is_suspended(p) -> bool` | none (read) | `p` enrolled (720 / 703); no default | nothing | none |
+
+- Suspension is a value of the participant record, never the absence of an entry (G-7). The wallet count is unchanged by both writes.
+- **Credential sources cannot lift a suspension:** only `reactivate` writes `Active`. Re-issuing a credential, replacing a UID (`set_attest_uid` writes only the UID slot, G-5) or reconfiguring the sources never changes the status.
+- After reactivation, every receipt still needs the receiving wallet's own valid credential.
+- The admin, the token manager, the compliance manager and credential issuers or attesters have no suspension power unless appointed operator (`NotOperator` 701, checked before authorization).
+
+**`ComplianceModule` (OpenZeppelin `stellar-tokens` 7aa47cd).** The same instance is registered on its token's compliance for `Created` and `Transferred` (D-4).
+
+| Hook | Rule |
+|---|---|
+| `on_created(to, amount, token)` | `token` must be the instance's token (else `WrongToken` 725); `to` resolved fail-closed (702 / 703); `Suspended` → `ParticipantSuspended` (724) |
+| `on_transfer(from, to, amount, kind, token)` | same rule on `to`, for **every** kind: `Standard`, `Delegated`, `Forced` (OQ-F1: refused, as in the Q0 feasibility proof), `Recovery`. `from` is never checked (receipts only, SOW p.4) |
+| `on_destroyed(from, amount, token)` | only the `token` check; a burn is not a receipt |
+| `name()` | `"tzid-instawards-policy"` (module identity, policy spec §8 item 3) |
+| `get_compliance_address`, `set_compliance_address` | `NotSupported` (723): no dispatcher binding is kept |
+
+- **Purity invariant:** the hooks write nothing, extend no TTL, emit nothing and require no authorization. Forged direct calls can only fail the caller's own invocation (OpenZeppelin Security Note; threat model T-08a).
+- **Order (D-2):** the token calls `verify_identity(to)` before the hooks, so a suspended participant's wallet that also lacks a valid credential is refused with the credential rejection (304, 721 or 722), not 724.
+- **Direct calls (D-3):** `verify_identity` does not detect suspension. Integrators also consult `is_suspended(wallet_participant(w))`, or rely on the token path.
+- **Wiring (D-4):** if either registration is missing, suspension stops on that path while `verify_identity` still works. The deployment check (policy spec §8) and the negative controls detect it.
+
+**Acceptance evidence (offline, 2026-12-22).** `src/test_suspension.rs`: 14 scenarios, each run against the native policy and the built release WASM, through the unmodified token and compliance with the real TZID reference and Attest v2 (the accepted TASK-023 harness, unchanged).
+
+| Requirement | Test(s) |
+|---|---|
+| A2: one call blocks mint, batch_mint, transfer, batch_transfer and transfer_from on every wallet, including one linked afterwards; event; balances intact | `a2_one_suspension_blocks_new_receipts_on_every_linked_wallet_including_one_linked_afterwards` |
+| A3: token B unaffected; operators' authority does not cross instances | `a3_suspension_in_token_a_does_not_affect_token_b` |
+| A4: operator role and a valid credential on a linked wallet; event; receipts resume, each with its own credential | `a4_reactivation_requires_the_operator_and_a_valid_credential_and_emits_an_event` |
+| Receipts only: the suspended participant can still send (sender credential still required) | `suspended_participant_can_still_send` |
+| D-2 precedence; D-3 direct verifier | `credential_error_precedes_suspension_error` |
+| Credential sources cannot lift a suspension | `reissued_credential_does_not_lift_a_suspension`, `uid_replacement_never_lifts_a_suspension` |
+| D-4 wiring detection and failed negative control | `missing_compliance_hook_registration_is_detected` |
+| Hook purity, foreign token, no dispatcher binding | `direct_hook_calls_with_forged_arguments_change_nothing` |
+| OQ-F1 forced transfer into / out of a suspended participant | `forced_transfer_into_a_suspended_participant` |
+| TASK-017 denials | `suspension_entrypoints_are_operator_only`, A4 |
+| State model, TTL, archival | `suspension_state_errors_fail_closed`, `suspend_and_reactivate_extend_exactly_the_entries_they_touch`, `suspension_survives_archival` |
+
+**Not yet done:** the move of these scenarios into the TASK-023 harness (`test_acceptance::pending_q0`), the hook registration in `Harness::token`, the TASK-008 matrix rows, the deployment wiring script (TASK-019) and the Testnet evidence (TASK-009).

@@ -1,6 +1,7 @@
 # TZID verifier — Policy specification
 
-- **Version:** DRAFT v0.4.5 (TASK-002).
+- **Version:** DRAFT v0.5 (TASK-002).
+  - **v0.5 (TASK-007): PROPOSED, under independent review.** Founder decision FD-Q0 (2026-12-22) approved Q0 option B internally for implementation. §3 (receipt hook), §6 and OQ-F1 are implemented as written here (interface r4, §14). **Written SDF confirmation is still pending** and is not implied; D-1 to D-4 (§12) remain the disclosed differences from the SOW text.
   - v0.4.5 applies the non-blocking L-01 correction of the TASK-005 closure review: the stale `NoValidCredential` term is replaced by the rejection classification `IdentityVerificationFailed` (304), `SourceUnavailable` (721) and `NoSourceConfigured` (722) (§3, §12 D-2). No policy decision changes.
   - v0.4.4 states the verifier's source order (D-2), outcome classification and rejection codes (D-4) in §3, PD-C4 and §10. It was accepted with TASK-005 (Q0-independent implementation) on 2026-12-15 after the independent Codex B review, which **approved** the revised semantics: `SourceUnavailable` applies when **any** configured source failed recoverably and none is valid (v0.4.3: "every source").
   - v0.4.3 corrects one statement of §7 (closure review C-02): `extend_ttl` acts when the remaining TTL is at or below the threshold. No policy decision changes.
@@ -17,8 +18,8 @@
   - **[Q0]** = depends on the suspension-architecture question (§12).
 - **Q0 status:**
   - The design below is the **preferred direction only**. It is conditional on independent technical review and written confirmation from the grant sponsor, because it differs from the SOW text in the points listed in §12.
-  - Production suspension logic is not implemented until then.
-  - Forced-transfer and recovery restrictions are not finalized.
+  - v0.5: suspension is implemented for internal development and review on the founder's approval (2026-12-22). No production deployment of it before written SDF confirmation, SEC-1 (TASK-028) and the wiring check (§8).
+  - Forced transfers into a suspended participant are refused (OQ-F1, §14); recovery stays out of scope.
 - **TASK-002.D1:** the authority matrix (§2) and the decision order (§3).
 
 ## 0. Grant-specific policy decisions (APPROVED 2026-12-15)
@@ -170,13 +171,13 @@ Every rejection is atomic: no balance changes (C5).
 
 - **PD-S1:** suspension belongs to participant `p` in the instance's token. With per-token instances, it never affects another token.
 - **PD-S2:**
-  - `suspend(operator, p)` and `reactivate(operator, p)` emit `participant_suspended` and `participant_reactivated` (C7).
+  - `suspend(operator, p)` and `reactivate(operator, p, wallet)` emit `participant_suspended` and `participant_reactivated` (C7); `wallet` is the credential wallet of PD-S3.
   - A repeated suspend, or a reactivate of an active participant, returns an error.
 - **PD-S3, APPROVED:**
   - Reactivation requires the operator role **and** a valid credential, at that moment, on at least one wallet linked to `p`. The operator names that wallet; it must be linked to `p`, and it is checked as in §5.
   - After reactivation, each receiving wallet must still satisfy its own eligibility check.
 - **PD-S4, receipts only:**
-  - Preferred direction: suspension blocks every new receipt (forced: OQ-F1). The participant can still send.
+  - Preferred direction: suspension blocks every new receipt, including forced transfers into the participant (OQ-F1, v0.5). The participant can still send.
   - SOW text: sending is blocked too.
 
 ## 7. State model, TTL and archival (PD-F1, APPROVED as G-7; review M-07)
@@ -312,5 +313,5 @@ Under the preferred direction, suspension depends on the module being registered
 ## 14. Open questions
 
 - OQ-B1 and OQ-C1 are closed (G-4, G-6).
-- **OQ-F1:** forced transfers into a suspended participant: block, or exempt as the OZ default does. To be decided after the sponsor confirms Q0.
+- **OQ-F1:** forced transfers into a suspended participant. **v0.5: refused**, as in the Q0 feasibility proof and the founder's instruction of 2026-12-22 that suspension blocks every new receipt (the OZ default would exempt `Forced`). Forced transfers out of a suspended participant remain the token manager's power. To be confirmed with the founder in the TASK-007 review.
 - **OQ-T1:** `MAX_WALLETS_PER_PARTICIPANT`. TASK-006 implements 16; confirm in TASK-015.D1.

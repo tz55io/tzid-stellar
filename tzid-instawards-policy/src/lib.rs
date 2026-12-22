@@ -10,8 +10,11 @@
 //! - TASK-006: the participant model below;
 //! - TASK-005: the SEP-57 `IdentityVerifier` (OpenZeppelin `stellar-tokens` 7aa47cd): live
 //!   TZID OR Attest credential checks (`verifier.rs`, `tzid.rs`);
-//! - TASK-007, only after written SDF confirmation of Q0: suspension and the
-//!   `ComplianceModule` hooks. Not implemented.
+//! - TASK-007: token-scoped suspension and reactivation (`suspend`, `reactivate`) and the
+//!   OpenZeppelin `ComplianceModule` hooks that enforce it on receipts (`compliance.rs`),
+//!   in this same contract (Q0 option B; policy spec §12). Implemented on the founder's
+//!   internal architectural approval of 2026-12-22; written SDF confirmation of Q0 is still
+//!   pending and is not implied.
 //! No other standalone contract is introduced.
 //!
 //! Implemented here (Q0-independent):
@@ -29,6 +32,7 @@
 #![no_std]
 
 mod attest;
+mod compliance;
 mod errors;
 mod events;
 mod storage;
@@ -41,6 +45,8 @@ pub use storage::{AttestRef, Participant, ParticipantStatus, MAX_WALLETS_PER_PAR
 pub use tzid::{TzidSource, MAX_ISSUERS};
 
 use soroban_sdk::{contract, contractimpl, panic_with_error, Address, BytesN, Env, String, Symbol, Vec};
+use stellar_tokens::rwa::compliance::modules::ComplianceModule;
+use stellar_tokens::rwa::compliance::{AccountSnapshot, TransferKind};
 use stellar_tokens::rwa::identity_verifier::IdentityVerifier;
 
 #[contract]
@@ -225,6 +231,100 @@ impl IdentityVerifier for TzidInstawardsPolicy {
     }
 }
 
+// ---------------------------------------------------------------- TASK-007 (additive)
+/// Token-scoped suspension and reactivation (policy spec §6; interface §14).
+#[contractimpl]
+impl TzidInstawardsPolicy {
+    /// Suspends an enrolled participant in THIS instance's token (one instance per token,
+    /// PD-S1). From then on the compliance hooks refuse every new receipt by every wallet
+    /// linked to the participant, including wallets linked later (I-3). Balances are not
+    /// touched, and the participant can still send. Operator only. A repeated suspension is
+    /// `AlreadySuspended`. Writes only the participant record's status.
+    pub fn suspend(e: Env, operator: Address, participant: BytesN<32>) {
+        require_operator(&e, &operator);
+        let mut record = storage::enrolled_record(&e, &participant);
+        match record.status {
+            ParticipantStatus::Active => {}
+            ParticipantStatus::Suspended => panic_with_error!(&e, PolicyError::AlreadySuspended),
+        }
+        record.status = ParticipantStatus::Suspended;
+        storage::set_participant(&e, &participant, &record);
+        storage::touch_marker(&e, &participant);
+        events::ParticipantSuspended { participant, operator }.publish(&e);
+    }
+
+    /// Lifts a suspension (PD-S3). Requires the operator role AND, at this moment, a valid
+    /// credential on `wallet`, which must be linked to `participant` and is checked live
+    /// exactly as by `verify_identity` (TZID, then Attest; rejection 304, 721 or 722). A
+    /// credential source cannot lift a suspension: only this operator call does, and
+    /// re-issuing a credential never does. A participant that is not suspended is
+    /// `NotSuspended`. After reactivation each receipt still needs the receiving wallet's
+    /// own credential.
+    pub fn reactivate(e: Env, operator: Address, participant: BytesN<32>, wallet: Address) {
+        require_operator(&e, &operator);
+        let mut record = storage::enrolled_record(&e, &participant);
+        match record.status {
+            ParticipantStatus::Suspended => {}
+            ParticipantStatus::Active => panic_with_error!(&e, PolicyError::NotSuspended),
+        }
+        let (owner, _) = storage::resolve(&e, &wallet);
+        if owner != participant {
+            panic_with_error!(&e, PolicyError::WalletNotOfParticipant);
+        }
+        verifier::require_credential(&e, &wallet);
+        record.status = ParticipantStatus::Active;
+        storage::set_participant(&e, &participant, &record);
+        storage::touch_participant(&e, &participant, &wallet);
+        events::ParticipantReactivated { participant, operator, wallet }.publish(&e);
+    }
+
+    /// Read-only suspension query (D-3: integrators that call `verify_identity` directly
+    /// must also consult this). Never enrolled -> `ParticipantNotEnrolled`; inconsistent ->
+    /// `StateMissing`. No default.
+    pub fn is_suspended(e: Env, participant: BytesN<32>) -> bool {
+        match storage::enrolled_record(&e, &participant).status {
+            ParticipantStatus::Active => false,
+            ParticipantStatus::Suspended => true,
+        }
+    }
+}
+
+/// OpenZeppelin `ComplianceModule` (stellar-tokens 7aa47cd, v0.8.0): pure receipt checks
+/// (`compliance.rs`). Register on `Created` and `Transferred` of this token's compliance.
+#[contractimpl(contracttrait)]
+impl ComplianceModule for TzidInstawardsPolicy {
+    /// Every kind is a receipt by `to`. Forced transfers INTO a suspended participant are
+    /// refused, as in the Q0 feasibility proof (OQ-F1); the sender is never checked.
+    fn on_transfer(e: &Env, _from: AccountSnapshot, to: AccountSnapshot, _amount: i128, kind: TransferKind, token: Address) {
+        match kind {
+            TransferKind::Standard | TransferKind::Delegated(_) | TransferKind::Forced | TransferKind::Recovery => {}
+        }
+        compliance::require_receipt_allowed(e, &to.address, &token);
+    }
+
+    fn on_created(e: &Env, to: AccountSnapshot, _amount: i128, token: Address) {
+        compliance::require_receipt_allowed(e, &to.address, &token);
+    }
+
+    /// Burns are not receipts: only the token argument is checked.
+    fn on_destroyed(e: &Env, _from: AccountSnapshot, _amount: i128, token: Address) {
+        compliance::require_own_token(e, &token);
+    }
+
+    fn name(e: &Env) -> String {
+        String::from_str(e, compliance::MODULE_NAME)
+    }
+
+    /// The hooks are pure checks, so no dispatcher binding is kept (OZ Security Note).
+    fn get_compliance_address(e: &Env, _token: Address) -> Address {
+        panic_with_error!(e, PolicyError::NotSupported);
+    }
+
+    fn set_compliance_address(e: &Env, _token: Address, _compliance: Address, _operator: Address) {
+        panic_with_error!(e, PolicyError::NotSupported);
+    }
+}
+
 fn check_new_wallet(e: &Env, participant: &BytesN<32>, wallet: &Address) {
     if *participant == BytesN::from_array(e, &[0u8; 32]) {
         panic_with_error!(e, PolicyError::InvalidParticipantRef);
@@ -268,3 +368,5 @@ mod test_verifier;
 mod testkit;
 #[cfg(test)]
 mod test_acceptance;
+#[cfg(test)]
+mod test_suspension;
