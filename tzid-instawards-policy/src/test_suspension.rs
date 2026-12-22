@@ -7,10 +7,11 @@
 //! only addition is the hook registration below, made by the compliance manager through the
 //! compliance's own `add_module_to` (third-party setup, like the wiring in `Harness::token`).
 //!
-//! Integration plan (TASK-023 / TASK-008, after acceptance): the scenarios named like the
-//! `test_acceptance::pending_q0` placeholders replace those placeholders one for one,
-//! `Harness::token` registers the hooks, and the local helpers below merge into
-//! `test_acceptance.rs` / `testkit.rs`.
+//! Integration (TASK-023 / TASK-008): the first nine scenarios below replace, one for one and
+//! under the same names, the former `test_acceptance::pending_q0` placeholders (removed).
+//! Hooks stay registered explicitly by `wired`, so the accepted Q0-independent scenarios
+//! keep their configuration and the D-4 negative can remove a registration. Forced
+//! transfers use the shared `Token::forced_transfer`.
 //!
 //! Every refusal asserts the exact error, no events, and unchanged balances and total
 //! supply; every suspension-state change asserts unchanged balances.
@@ -106,13 +107,6 @@ fn reactivate_by(t: &Token, operator: &Address, signers: &[&Address], p: &BytesN
 
 fn reactivate(t: &Token, p: &BytesN<32>, wallet: &Address) -> Result<(), Error> {
     reactivate_by(t, &t.op, &[&t.op], p, wallet)
-}
-
-/// `forced_transfer` by the token manager (exact authorization). Same as the TASK-008
-/// `Token::forced_transfer` helper; merges into it on integration.
-fn forced_transfer(t: &Token, from: &Address, to: &Address, amount: i128) -> Result<(), Error> {
-    let args = (from.clone(), to.clone(), amount, t.manager.clone()).into_val(&t.h.e);
-    t.h.signed(&[&t.manager], &t.token, "forced_transfer", args, || outcome(t.tc().try_forced_transfer(from, to, &amount, &t.manager)))
 }
 
 /// A genuine host authorization failure naming `who` (never a policy code).
@@ -482,10 +476,10 @@ fn forced_transfer_into_a_suspended_participant(k: Policy) {
     let (p, w1, _) = participant_with_both_wallets(&t, 1);
     let s = funded_sender(&t, 2, 100);
     t.mint(&w1, 10).unwrap();
-    forced_transfer(&t, &s, &w1, 1).unwrap(); // control while active
+    t.forced_transfer(&s, &w1, 1).unwrap(); // control while active
     suspend(&t, &p).unwrap();
-    refused(&t, &[&s, &w1], perr(SUSPENDED), "forced transfer into the suspended participant", || forced_transfer(&t, &s, &w1, 1));
-    forced_transfer(&t, &w1, &s, 4).unwrap();
+    refused(&t, &[&s, &w1], perr(SUSPENDED), "forced transfer into the suspended participant", || t.forced_transfer(&s, &w1, 1));
+    t.forced_transfer(&w1, &s, 4).unwrap();
     assert_eq!(t.state(&[&s, &w1]), (std::vec![103, 7], 110));
 }
 

@@ -37,10 +37,10 @@ pub const ATTEST_EXPIRATION: u64 = fixture::EXPIRATION;
 /// Default TZID claim expiry: outlives every time shift used by the scenarios.
 pub const TZID_EXPIRY: u64 = NOW + 30 * DAY;
 
-/// The release policy WASM of the change under review: TASK-007 candidate (suspension and
-/// compliance hooks), PENDING acceptance. Previously accepted: `a945c22e...b7a6` (TASK-005,
-/// 799d5d2, 7444972). A production-code change changes it; the digest is recorded here only
-/// with that change's acceptance.
+/// The approved release policy WASM: TASK-007 (suspension and compliance hooks), accepted
+/// 2026-12-22 at 392b0ca. Previously approved: `a945c22e...b7a6` (TASK-005, 799d5d2,
+/// 7444972). A production-code change changes it; the digest is recorded here only with
+/// that change's acceptance.
 pub const APPROVED_POLICY_WASM_SHA256: &str = "43969cc42633e3985996a31fb80401fc377611617d79907f65c26eec9c37ad4b";
 
 /// Which policy implementation the token uses as its identity verifier.

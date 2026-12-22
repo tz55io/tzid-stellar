@@ -12,8 +12,9 @@
 //! Prefixes: `a1_`/`a3_` acceptance cases, `neg_` required negatives, `late_` and `iso_`
 //! eligibility properties, `adv_` TASK-008 adversarial cases, `obs_` observational.
 //!
-//! Suspension-dependent parts of A2-A4 are in `pending_q0`: ignored, with `todo!()` bodies,
-//! never counted as passing. They wait for written SDF confirmation of Q0 (TASK-007).
+//! Suspension-dependent parts of A2-A4 (TASK-007, founder decision FD-Q0) are in
+//! `test_suspension.rs`, through the same harness. Its first nine scenarios replace the
+//! former `pending_q0` placeholders one for one, under the same names.
 //!
 //! Every refusal asserts the exact error (the discriminating check), and also unchanged
 //! balances and total supply and no events, as the test rules require; the host guarantees
@@ -276,7 +277,7 @@ fn neg_sender_without_valid_credential_refused_on_transfer(k: Policy) {
 
 // ------------------------------------------------------------------ A3, eligibility half
 /// A3 (eligibility half): a second token with the same sources accepts the participant.
-/// Enrollment is token-local. The suspension half is `pending_q0::a3_*`.
+/// Enrollment is token-local. The suspension half is `test_suspension::a3_*`.
 fn a3_second_token_with_the_same_sources_accepts_the_participant(k: Policy) {
     let h = Harness::new(k);
     let (a, b) = (h.token("Instawards A"), h.token("Instawards B"));
@@ -306,7 +307,7 @@ fn a3_second_token_with_the_same_sources_accepts_the_participant(k: Policy) {
 }
 
 /// Each token's source configuration is its own; the sources themselves are shared.
-/// Configuration isolation only: NOT evidence for the suspension half of A3 (`pending_q0`).
+/// Configuration isolation only: NOT evidence for the suspension half of A3 (`test_suspension::a3_*`).
 fn iso_source_configuration_is_token_local_and_sources_are_shared(k: Policy) {
     let h = Harness::new(k);
     let (a, b) = (h.token("Instawards A"), h.token("Instawards B"));
@@ -330,7 +331,7 @@ fn iso_source_configuration_is_token_local_and_sources_are_shared(k: Policy) {
 // ------------------------------------------------------------------ late-linked wallet, eligibility half
 /// A wallet linked after the first receipts receives with its own credential; a late
 /// wallet without one is refused (credentials are per wallet, never inherited from the
-/// participant's other wallets). Inherited suspension (A2, AT-33) is `pending_q0`.
+/// participant's other wallets). Inherited suspension (A2, AT-33) is `test_suspension::a2_*`.
 fn late_linked_wallet_receives_only_with_its_own_credential(k: Policy) {
     let h = Harness::new(k);
     let t = h.token("Instawards A");
@@ -552,62 +553,7 @@ fn obs_recover_balance_moves_nothing(k: Policy) {
     assert_eq!(t.state(&[&w1, &c]), before, "no balance moved");
 }
 
-// ------------------------------------------------------------------ PENDING-Q0
-/// Suspension-dependent acceptance cases. They wait for written SDF confirmation of the
-/// suspension architecture (Q0) and are implemented by TASK-007 / TASK-015.D2. They are
-/// ignored and have no implementation: they are never counted as passing.
-mod pending_q0 {
-    #[test]
-    #[ignore = "PENDING-Q0 (TASK-007): A2 / AT-30, AT-33"]
-    fn a2_one_suspension_blocks_new_receipts_on_every_linked_wallet_including_one_linked_afterwards() {
-        todo!("mint, batch_mint, transfer, transfer_from, batch_transfer refused on every wallet; event; balances intact")
-    }
-
-    #[test]
-    #[ignore = "PENDING-Q0 (TASK-007): A3 / AT-29"]
-    fn a3_suspension_in_token_a_does_not_affect_token_b() {
-        todo!("suspended in A, still accepted by B with the same sources")
-    }
-
-    #[test]
-    #[ignore = "PENDING-Q0 (TASK-007): A4 / AT-07"]
-    fn a4_reactivation_requires_the_operator_and_a_valid_credential_and_emits_an_event() {
-        todo!("receipts resume only while credentials are valid")
-    }
-
-    #[test]
-    #[ignore = "PENDING-Q0 (TASK-007): T-12c / AT-31"]
-    fn suspended_participant_can_still_send() {
-        todo!("suspension blocks new receipts only (SOW p.4)")
-    }
-
-    #[test]
-    #[ignore = "PENDING-Q0 (TASK-007): T-12e / AT-32, decision D-2 of policy spec section 12"]
-    fn credential_error_precedes_suspension_error() {
-        todo!("precedence asserted explicitly once Q0 is confirmed")
-    }
-
-    #[test]
-    #[ignore = "PENDING-Q0 (TASK-007): T-03b / AT-09"]
-    fn reissued_credential_does_not_lift_a_suspension() {
-        todo!()
-    }
-
-    #[test]
-    #[ignore = "PENDING-Q0 (TASK-007, TASK-019): T-12g / AT-14, D-4 hook registration"]
-    fn missing_compliance_hook_registration_is_detected() {
-        todo!()
-    }
-
-    #[test]
-    #[ignore = "PENDING-Q0 (TASK-007): T-08a / AT-19"]
-    fn direct_hook_calls_with_forged_arguments_change_nothing() {
-        todo!()
-    }
-
-    #[test]
-    #[ignore = "PENDING-Q0 (OQ-F1): T-05b / AT-13, observational"]
-    fn forced_transfer_into_a_suspended_participant() {
-        todo!()
-    }
-}
+// ------------------------------------------------------------------ SUSPENSION (TASK-007)
+// The nine former `pending_q0` placeholders (A2, A3 suspension half, A4, AT-31, AT-32,
+// AT-09, AT-14, AT-19, AT-13) are executable in `test_suspension.rs` under the same names,
+// with the same native and built-WASM variants.
