@@ -1,0 +1,33 @@
+# Gitleaks configuration: the default rules plus ONE narrowly scoped exception.
+# Secret scanning is not disabled anywhere else. Requires gitleaks >= 8.25
+# (targetRules, condition); verified with the official 8.30.1 release.
+
+[extend]
+useDefault = true
+
+# The Attest Protocol PUBLIC test-vector BLS scalar (committed upstream in
+# daccred/attestprotocol contracts/stellar/protocol/tests/testutils.rs) is
+# carried by one labelled test fixture. It is a published value, it is
+# excluded from operational signing (attest-signer refuses it), and it must
+# never be registered on any network.
+#
+# Scope: all of the following must hold (condition = "AND"):
+#   - rule: only the default `generic-api-key` rule;
+#   - path: only this one fixture file;
+#   - match: only the `bls_private_key_hex` field carrying this exact
+#     published value.
+# Any other value in that field, the same value in any other file or field,
+# and any finding of any other rule remain findings.
+#
+# Why `targetRules`: gitleaks 8.30.1 skips a whole file whenever the path of
+# a GLOBAL allowlist matches, ignoring `condition` and `regexes`
+# (sources/common.go shouldSkipPath). A rule-targeted allowlist is not part of
+# that file-level skip and is evaluated per finding with AND semantics.
+# See tools/attest-signer/test/fixtures/README.md.
+[[allowlists]]
+description = "Attest public test-vector BLS scalar, exact value, in the labelled attest-signer fixture (TASK-025, decision D1)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^tools/attest-signer/test/fixtures/attest-delegation-fixture\.json$''']
+regexTarget = "match"
+regexes = ['''^bls_private_key_hex":"2226907921e559b944200addb07746a029ee682b92103fc84df0cf2aa5eef8dc"$''']

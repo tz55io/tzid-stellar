@@ -1,0 +1,1 @@
+{"name":"TZ55 Instawards eligibility","version":"1","fields":[{"name":"eligible","type":"bool"}]}
