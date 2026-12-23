@@ -25,3 +25,6 @@ evidence/lab.log
 
 # Snapshots written by the guarded probe's unit tests (generated, not reviewed artifacts)
 /rwa-probe-guarded/test_snapshots/
+
+# Snapshots written by the policy contract unit tests (generated)
+/tzid-instawards-policy/test_snapshots/

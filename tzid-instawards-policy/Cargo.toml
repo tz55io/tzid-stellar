@@ -1,0 +1,29 @@
+[package]
+name = "tzid-instawards-policy"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+description = "TZID Instawards policy contract: one instance per SEP-57 token (participant model, dual-source IdentityVerifier, token-scoped suspension through ComplianceModule hooks)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Same SDK version as tzid-rwa-verifier and rwa-probe (no upgrade). The SEP-57
+# IdentityVerifier trait and RWAError come from OpenZeppelin stellar-tokens at the
+# approved pin 7aa47cd (v0.8.0), the same revision as tzid-rwa-verifier and the
+# reference token (TASK-005, decision D-1). The ComplianceModule trait comes from the same
+# pin (TASK-007, founder decision FD-Q0; written SDF confirmation of Q0 pending).
+[dependencies]
+soroban-sdk = "=28.0.0"
+stellar-tokens = { git = "https://github.com/OpenZeppelin/stellar-contracts", rev = "7aa47cd15e022e5924c6be2c3d2615a671f6aa67" }
+
+[dev-dependencies]
+soroban-sdk = { version = "=28.0.0", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+lto = true
+panic = "abort"
+codegen-units = 1

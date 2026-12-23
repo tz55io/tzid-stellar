@@ -1,6 +1,8 @@
 # TZID verifier — Policy specification
 
-- **Version:** DRAFT v0.4.5 (TASK-002).
+- **Version:** v0.5.1 (TASK-002).
+  - **v0.5.1 (documentation only, 2026-12-22):** v0.5 **accepted internally** with TASK-007 (`392b0ca`); OQ-F1 decided (refuse); Q0 status and deployment conditions restated for FD-DEPLOY. Written SDF confirmation of Q0 is still pending and is not implied. No policy decision changes.
+  - **v0.5 (TASK-007): accepted internally on 2026-12-22 after the independent review.** Founder decision FD-Q0 (2026-12-22) approved Q0 option B internally for implementation. §3 (receipt hook), §6 and OQ-F1 are implemented as written here (interface r4, §14). **Written SDF confirmation is still pending** and is not implied; D-1 to D-4 (§12) remain the disclosed differences from the SOW text.
   - v0.4.5 applies the non-blocking L-01 correction of the TASK-005 closure review: the stale `NoValidCredential` term is replaced by the rejection classification `IdentityVerificationFailed` (304), `SourceUnavailable` (721) and `NoSourceConfigured` (722) (§3, §12 D-2). No policy decision changes.
   - v0.4.4 states the verifier's source order (D-2), outcome classification and rejection codes (D-4) in §3, PD-C4 and §10. It was accepted with TASK-005 (Q0-independent implementation) on 2026-12-15 after the independent Codex B review, which **approved** the revised semantics: `SourceUnavailable` applies when **any** configured source failed recoverably and none is valid (v0.4.3: "every source").
   - v0.4.3 corrects one statement of §7 (closure review C-02): `extend_ttl` acts when the remaining TTL is at or below the threshold. No policy decision changes.
@@ -16,9 +18,9 @@
   - **OQ** = open question.
   - **[Q0]** = depends on the suspension-architecture question (§12).
 - **Q0 status:**
-  - The design below is the **preferred direction only**. It is conditional on independent technical review and written confirmation from the grant sponsor, because it differs from the SOW text in the points listed in §12.
-  - Production suspension logic is not implemented until then.
-  - Forced-transfer and recovery restrictions are not finalized.
+  - The design below (option B) is **accepted internally** under founder decision FD-Q0 (2026-12-22), after independent technical review. Written confirmation from the grant sponsor is **still pending**; the design differs from the SOW text in the points listed in §12 (D-1 to D-4).
+  - Deployment: FD-DEPLOY (founder, 2026-12-22) allows its deployment **on Stellar Testnet only** (never Mainnet), and only for the commit named by SEC-1 (TASK-028), after the wiring checks (policy spec §8) pass, and under an individual operational authorization for each deployment and transaction. FD-DEPLOY does not authorize any deployment by itself.
+  - Forced transfers into a suspended participant are refused (OQ-F1, §14); recovery stays out of scope.
 - **TASK-002.D1:** the authority matrix (§2) and the decision order (§3).
 
 ## 0. Grant-specific policy decisions (APPROVED 2026-12-15)
@@ -35,7 +37,7 @@ These decisions define the policy **for this grant's deliverable**. They are del
 | G-6 | Accepted Attest credentials must carry an **explicit finite expiration** | §5 PD-C3 |
 | G-7 | Unexpected missing participant state **fails closed** | §7 |
 
-The production **suspension** architecture (§12) remains conditional on written SDF clarification.
+The **suspension** architecture (§12) is accepted internally (FD-Q0); written SDF clarification is still pending, and its Testnet deployment follows FD-DEPLOY (Q0 status above).
 
 ## 1. Terms and deployment model
 
@@ -98,13 +100,13 @@ Every rejection is atomic: no balance changes (C5).
 - D-3: a direct `verify_identity` call alone does not establish complete receipt eligibility.
 - `is_suspended(p)` is exposed as a read-only query.
 
-**Transfer kinds: current behaviour, not finalized.** Only entrypoints exported by the reference token WASM are in scope.
+**Transfer kinds (v0.5.1).** Only entrypoints exported by the reference token WASM are in scope.
 
 | Path | Verifier calls | Hook [Q0] | Current behaviour |
 |---|---|---|---|
 | `mint`, `batch_mint` | recipient | `Created` | as above |
 | `transfer`, `transfer_from`, `batch_transfer` | sender and recipient | `Transferred` (Standard, Delegated) | as above; under the SOW text a suspended participant also cannot send |
-| `forced_transfer`, `batch_forced_transfer` (token manager) | recipient only | `Transferred` (Forced) | **Not finalized (OQ-F1).** The feasibility proof rejects a forced transfer into a suspended participant; the OZ default for policy modules exempts `Forced`. |
+| `forced_transfer`, `batch_forced_transfer` (token manager) | recipient only | `Transferred` (Forced) | **Refused** into a suspended participant (OQ-F1, decided 2026-12-22); the OZ default for policy modules would exempt `Forced`. Forced transfers out stay a token-manager power. |
 | `recover_balance` | new account, and `recovery_target` | `Transferred` (Recovery) | `recovery_target` returns `None`, so the token rejects recovery. Balance recovery stays **out of scope** (SOW p.3). |
 | `burn`, `batch_burn` | none | `Destroyed` | no check |
 
@@ -170,13 +172,13 @@ Every rejection is atomic: no balance changes (C5).
 
 - **PD-S1:** suspension belongs to participant `p` in the instance's token. With per-token instances, it never affects another token.
 - **PD-S2:**
-  - `suspend(operator, p)` and `reactivate(operator, p)` emit `participant_suspended` and `participant_reactivated` (C7).
+  - `suspend(operator, p)` and `reactivate(operator, p, wallet)` emit `participant_suspended` and `participant_reactivated` (C7); `wallet` is the credential wallet of PD-S3.
   - A repeated suspend, or a reactivate of an active participant, returns an error.
 - **PD-S3, APPROVED:**
   - Reactivation requires the operator role **and** a valid credential, at that moment, on at least one wallet linked to `p`. The operator names that wallet; it must be linked to `p`, and it is checked as in §5.
   - After reactivation, each receiving wallet must still satisfy its own eligibility check.
 - **PD-S4, receipts only:**
-  - Preferred direction: suspension blocks every new receipt (forced: OQ-F1). The participant can still send.
+  - Option B (FD-Q0): suspension blocks every new receipt, including forced transfers into the participant (OQ-F1, decided). The participant can still send.
   - SOW text: sending is blocked too.
 
 ## 7. State model, TTL and archival (PD-F1, APPROVED as G-7; review M-07)
@@ -225,7 +227,7 @@ Every rejection is atomic: no balance changes (C5).
 
 ## 8. Compliance wiring and configuration integrity (review M-08)
 
-Under the preferred direction, suspension depends on the module being registered. Before a deployment is declared usable, the deployment script checks:
+Under option B, suspension depends on the module being registered. These checks are the wiring checks required by FD-DEPLOY. Before a deployment is declared usable, the deployment script checks:
 
 1. **Token binding:**
    - the token's `compliance()` is the expected compliance;
@@ -283,9 +285,9 @@ Under the preferred direction, suspension depends on the module being registered
 - **Finding:**
   - The unmodified token calls `verify_identity` for the **sender and the recipient** of transfers, and the interface does not say which party is being checked.
   - So "suspension checked inside `verify_identity`" (SOW p.2), "suspension blocks new receipts only" (SOW p.4) and "reference token and compliance reused unchanged" (SOW p.2-3) cannot all hold at once.
-- **Preferred direction:**
+- **Internally accepted architecture (option B, FD-Q0):**
   - One dual-interface policy contract per token, registered on the unchanged compliance contract through its own `add_module_to(Created | Transferred)`.
-- **Recorded differences from the SOW text** (written sponsor confirmation is needed before implementation):
+- **Recorded differences from the SOW text** (written SDF confirmation remains pending; internal implementation follows FD-Q0 and Testnet deployment is governed by FD-DEPLOY, subject to threat model assumption 5):
   - **D-1, location:** the suspension check runs in the compliance hooks of the same contract instead of inside `verify_identity`.
   - **D-2, precedence:** when a suspended participant's receiving wallet *also* has no valid credential, the reported error is the credential rejection of §3 (`IdentityVerificationFailed` (304), `SourceUnavailable` (721) or `NoSourceConfigured` (722)), not `ParticipantSuspended`. The receipt is rejected either way.
   - **D-3, direct calls:** a direct `verify_identity` call alone does not establish complete receipt eligibility.
@@ -312,5 +314,5 @@ Under the preferred direction, suspension depends on the module being registered
 ## 14. Open questions
 
 - OQ-B1 and OQ-C1 are closed (G-4, G-6).
-- **OQ-F1:** forced transfers into a suspended participant: block, or exempt as the OZ default does. To be decided after the sponsor confirms Q0.
+- **OQ-F1:** forced transfers into a suspended participant. **v0.5: refused**, as in the Q0 feasibility proof and the founder's instruction of 2026-12-22 that suspension blocks every new receipt (the OZ default would exempt `Forced`). Forced transfers out of a suspended participant remain the token manager's power. **Decided** by the founder on 2026-12-22 (closed).
 - **OQ-T1:** `MAX_WALLETS_PER_PARTICIPANT`. TASK-006 implements 16; confirm in TASK-015.D1.
