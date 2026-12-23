@@ -1,12 +1,13 @@
 # TASK-015.D1 — Q0-independent participant interface
 
-- **Status:** r3.1 (2026-12-15). **TASK-015.D1 accepted** (r2.1 content) by the founder on 2026-12-15, after the independent Codex B closure review. TASK-015.D2 (suspension) and Q0 remain open.
+- **Status:** r3.1 (2026-12-15). **TASK-015.D1 accepted** (r2.1 content) by the founder on 2026-12-15, after the independent Codex B closure review. TASK-015.D2 (suspension, r4) accepted internally on 2026-12-22 with TASK-007. Written SDF confirmation of Q0 is still pending.
+  - **r4.1 (documentation only, 2026-12-22):** status labels; the §14 integration status (`3ecd9a9`); the approved WASM; deployment under FD-DEPLOY. No interface or behaviour change.
   - r1 received PASS WITH CONDITIONS in the independent review of 2026-12-15 (Codex B: M-01, M-02, M-03, L-01, L-02, L-04).
   - r2 reconciled this document with the implementation and the corrected tests.
   - r2.1 applies only the non-blocking documentation correction C-02 from the closure review: TTL renewal occurs when the remaining TTL is at or below the threshold (§9). No interface or behaviour change.
   - **r3 (TASK-005):** adds the dual-source `IdentityVerifier` and the TZID source administration (§13), with the matching rows in §7, §8, §9 and §12. **Accepted** on 2026-12-15 for the Q0-independent implementation, after the independent Codex B review. The accepted r2.1 content is otherwise unchanged.
   - r3.1: status labels only (acceptance recorded in §13).
-  - **r4 (TASK-007 / TASK-015.D2): PROPOSED, under independent review.** Adds suspension, reactivation and the `ComplianceModule` hooks (§14), with the matching rows in §3, §7, §8 and §9. Implemented under founder decision FD-Q0 of 2026-12-22 (internal approval of Q0 option B). **Written SDF confirmation of Q0 is still pending**; nothing here states or implies it. The accepted r3.1 content is otherwise unchanged.
+  - **r4 (TASK-007 / TASK-015.D2): accepted internally on 2026-12-22 after the independent review.** Adds suspension, reactivation and the `ComplianceModule` hooks (§14), with the matching rows in §3, §7, §8 and §9. Implemented under founder decision FD-Q0 of 2026-12-22 (internal approval of Q0 option B). **Written SDF confirmation of Q0 is still pending**; nothing here states or implies it. The accepted r3.1 content is otherwise unchanged.
 - **Scope:** the part of the policy contract that is independent of the suspension architecture (Q0):
   - participant references;
   - permanent wallet binding;
@@ -359,7 +360,7 @@ Implementation tests in `tzid-instawards-policy`: **34/34 offline** (2026-12-15,
 - `SourceUnavailable` (721) semantics approved;
 - residual T-11l accepted within the grant scope.
 
-**Accepted release WASM:** SHA-256 `a945c22ead38c21874cefbf35fd3253534f0b853a5ee57431e2c81a4f6f5b7a6` (19,554 bytes; `stellar contract build --locked`, stellar-cli 28.1.0, Rust 1.100.1, soroban-sdk 28.0.0). It was rebuilt identically by the author and, independently, by the reviewer. Deployment is not authorized by this acceptance.
+**Accepted release WASM:** SHA-256 `a945c22ead38c21874cefbf35fd3253534f0b853a5ee57431e2c81a4f6f5b7a6` (19,554 bytes; `stellar contract build --locked`, stellar-cli 28.1.0, Rust 1.100.1, soroban-sdk 28.0.0). It was rebuilt identically by the author and, independently, by the reviewer. Deployment is not authorized by this acceptance. Superseded for deployment by the approved WASM of §14.
 
 **Interface.** The SEP-57 `IdentityVerifier` trait of OpenZeppelin `stellar-tokens` at `7aa47cd15e022e5924c6be2c3d2615a671f6aa67` (v0.8.0), implemented by the same policy contract (G-1). The trait, its signatures and the reference token are unchanged.
 
@@ -416,11 +417,11 @@ Implementation tests in `tzid-instawards-policy`: **34/34 offline** (2026-12-15,
 
 **Mutation checks** (scratch copy, 12 mutations, all caught): `attest::validated` on the eligibility path; order swapped; a plain non-`try_` TZID call; every Attest error as unavailability; `SourceUnavailable` only when every source is unavailable; TTL extension on the read path; enrollment not required; TZID checked for another account; Attest acceptance rules skipped; TZID source admin check removed; an event on verification; duplicate issuers accepted.
 
-**Live qualification and later tasks:** archived source entries, footprint drift between simulation and submission, and the budget of two cross-contract reads plus up to 8 issuer calls on Testnet (TASK-013, TASK-025); the full wiring check (TASK-019); suspension (TASK-007, after written SDF confirmation).
+**Live qualification and later tasks:** archived source entries, footprint drift between simulation and submission, and the budget of two cross-contract reads plus up to 8 issuer calls on Testnet (TASK-013, TASK-025); the full wiring check (TASK-019); suspension: §14, deployed on Testnet only under FD-DEPLOY (TASK-019, TASK-009).
 
-## 14. Suspension, reactivation and compliance hooks (TASK-007 / TASK-015.D2; r4, PROPOSED)
+## 14. Suspension, reactivation and compliance hooks (TASK-007 / TASK-015.D2; r4, accepted internally)
 
-**Basis.** Q0 option B (policy spec §12): founder decision FD-Q0 of 2026-12-22 approved the architecture internally. **Written SDF confirmation is still pending.** D-1 to D-4 apply unchanged. Implementation: `tzid-instawards-policy/src/lib.rs` (entrypoints, `ComplianceModule` impl) and `src/compliance.rs` (hook rules). The reference token and compliance are unmodified.
+**Basis.** Q0 option B (policy spec §12): founder decision FD-Q0 of 2026-12-22 approved the architecture internally. **Written SDF confirmation is still pending.** D-1 to D-4 apply unchanged. **Approved release WASM:** SHA-256 `43969cc42633e3985996a31fb80401fc377611617d79907f65c26eec9c37ad4b` (28,365 bytes; `stellar contract build --locked`), built from `392b0ca` and unchanged in the integration `3ecd9a9`, on which SEC-1 (TASK-028) passed. Deployment: Testnet only, under FD-DEPLOY (threat model assumption 5). Implementation: `tzid-instawards-policy/src/lib.rs` (entrypoints, `ComplianceModule` impl) and `src/compliance.rs` (hook rules). The reference token and compliance are unmodified.
 
 **Entrypoints.**
 
@@ -466,4 +467,6 @@ Implementation tests in `tzid-instawards-policy`: **34/34 offline** (2026-12-15,
 | TASK-017 denials | `suspension_entrypoints_are_operator_only`, A4 |
 | State model, TTL, archival | `suspension_state_errors_fail_closed`, `suspend_and_reactivate_extend_exactly_the_entries_they_touch`, `suspension_survives_archival` |
 
-**Not yet done:** the move of these scenarios into the TASK-023 harness (`test_acceptance::pending_q0`), the hook registration in `Harness::token`, the TASK-008 matrix rows, the deployment wiring script (TASK-019) and the Testnet evidence (TASK-009).
+**Integrated (`3ecd9a9`):** the nine former `test_acceptance::pending_q0` placeholders run as these scenarios, under the same names; the TASK-008 matrix traces them (`adversarial-matrix.md`). `Harness::token` keeps its default without hook registration; the suspension scenarios register the hooks explicitly.
+
+**Not yet done:** the deployment wiring script (TASK-019) and the Testnet evidence (TASK-009).

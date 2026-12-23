@@ -1,21 +1,22 @@
 # TZID Instawards — Threat model
 
-- **Version:** v0.4 (TASK-003), PROPOSED with TASK-007; earlier versions below.
-  - **v0.4 (TASK-007): PROPOSED, under independent review (mandatory threat-model review for suspension rules).** Status of the suspension threats after the implementation of Q0 option B under founder decision FD-Q0 of 2026-12-22 (T-02d, T-02e, T-03b, T-05b, T-08a, T-12a to T-12g) and their AT rows. Written SDF confirmation is still pending. Evidence: `participant-interface.md` §14. Tested means offline, against the native policy and the built release WASM through the unmodified token and compliance.
+- **Version:** v0.4.1 (TASK-003); earlier versions below.
+  - **v0.4.1 (documentation only, 2026-12-22):** v0.4 **accepted internally** by the founder with TASK-007 at `392b0ca`, after the independent review; OQ-F1 decided (refuse); assumption 5 restated for founder decision FD-DEPLOY. Written SDF confirmation of Q0 is still pending and is not implied. No threat, control or test changes.
+  - **v0.4 (TASK-007): accepted internally on 2026-12-22 after the independent review (mandatory threat-model review for suspension rules).** Status of the suspension threats after the implementation of Q0 option B under founder decision FD-Q0 of 2026-12-22 (T-02d, T-02e, T-03b, T-05b, T-08a, T-12a to T-12g) and their AT rows. Written SDF confirmation is still pending. Evidence: `participant-interface.md` §14. Tested means offline, against the native policy and the built release WASM through the unmodified token and compliance.
 - **v0.2.1 (TASK-003).** **v0.2 accepted** by the founder on 2026-12-15, after the independent Codex B closure review.
   - v0.1 received PASS WITH CONDITIONS in the independent review of 2026-12-15 (Codex B: M-04, L-03, L-04, L-05).
   - v0.2 applied those corrections.
   - v0.2.1 applies only the two non-blocking documentation corrections from the closure review: C-01 (TASK-001 status, §3.7 and §3.8) and C-02 (TTL renewal at or below the threshold, T-13c). No threat, control or test changes.
   - **v0.3 (TASK-005):** status of the credential-source threats after the dual-source verifier (T-01a, T-03a, T-11a, T-11f, T-11g, T-11k, T-14c, new T-11l) and their AT rows. **Accepted** with TASK-005 on 2026-12-15 (independent Codex B review); T-11l accepted within the grant scope.
   - **v0.3.1:** TASK-001 status synchronized in §3.7 and §3.8: CR-01 to CR-03 independently resolved; TASK-001 accepted and committed at `a8e0b2d`; SEC-0 approved for the C and P stacks at that exact commit. TASK-024 and TASK-013 qualifications remain outstanding; deployment is not authorized.
-- **Companion:** `policy-specification.md` v0.5 and `participant-interface.md` r4 (both PROPOSED with TASK-007; v0.4.5 and r3.1 accepted: TASK-015.D1 r2.1, §13 TASK-005). Their PD and G identifiers are referenced here.
+- **Companion:** `policy-specification.md` v0.5.1 and `participant-interface.md` r4.1 (v0.5 and r4 accepted internally with TASK-007 on 2026-12-22). Their PD and G identifiers are referenced here.
 - **Inputs:**
   - the SOW (pp. 2-4);
   - the independent security review of 2026-12-14 (findings H-01 to H-06, M-01 to M-10, L-01 to L-04) and its remediation;
   - the TASK-001 re-review and closure review of 2026-12-15 (RR-01 to RR-06, CR-01 to CR-03; §3.8);
   - the TASK-003/006/015.D1 review of 2026-12-15;
   - the TASK-016 Attest analysis and offline validation.
-- **Q0 convention:** **Option B** (verifier and compliance-module hooks in one contract per token) is the **preferred conditional architecture**, pending written SDF confirmation. v0.4: implemented on the founder's internal approval (2026-12-22); not yet accepted or deployed. Rows where the architectures differ are analysed for both:
+- **Q0 convention:** **Option B** (verifier and compliance-module hooks in one contract per token) is the architecture implemented and **accepted internally** under founder decision FD-Q0 (2026-12-22). Written SDF confirmation is still pending; D-1 to D-4 (policy spec §12) are the disclosed differences from the SOW text. Deployment: assumption 5. Rows where the architectures differ are analysed for both:
   - **[B]** Option B
   - **[A]** Option A: suspension inside `verify_identity`
 - **Grant scope:** the policy decisions G-1 to G-7 are grant-specific choices for this deliverable. They are not universal limitations of Soroban, SEP-57 or the TZID protocol. Threats that a future TZID protocol would face with different choices are out of scope here.
@@ -33,7 +34,7 @@
  Policy instance ──live reads──▶ TZID reference contract (shared)   ──▶ Attest v2 (shared, external)
  Off-chain: operator identity confirmation · credential issuers · Attest attester BLS signing (tools/attest-signer)
  Tooling: scripts/fresh (deploy, cases), claim signer, guarded probe, RPC endpoint
- (* suspension only after written SDF confirmation)
+ (* suspension deployed on Testnet only under assumption 5)
 ```
 
 The OpenZeppelin compliance hooks are `on_created` and `on_transfer`; the hook kinds are `Created` and `Transferred`.
@@ -74,7 +75,7 @@ Issuer powers over balances (forced transfer, freezes) belong to the token's own
 | Actor | Legitimate capability | If compromised |
 |---|---|---|
 | Admin (token issuer), per instance | configure sources, issuers, attesters, schema and value; appoint and remove operators | T-01 |
-| Operator, per instance | enroll participants and link wallets (with the wallet's co-signature); replace Attest UIDs; suspend and reactivate [after SDF] | T-02 |
+| Operator, per instance | enroll participants and link wallets (with the wallet's co-signature); replace Attest UIDs; suspend and reactivate [deployment: assumption 5] | T-02 |
 | TZID credential issuer | issue, expire and revoke its own claims | T-03 |
 | Attest attester | sign delegated attestations (BLS); revoke its own (revocable schema) | T-04 |
 | Token manager (OZ) | mint, forced transfer, freezes, `set_identity_verifier`, `set_compliance` | T-05 |
@@ -115,7 +116,7 @@ Issuer powers over balances (forced transfer, freezes) belong to the token's own
 | T-04a | Attest attester's BLS key leaked | Forged attestations for any subject under that attester | Approved-attester list per instance (the admin removes the attester); the key is immutable per address, so it is rotated by using a new attester address; disposable Testnet attester | Window until removal | AT-10 | Attester approval: Tested. Removal procedure: Operational (024, 025) | 004, 024 |
 | T-04b | Attester issues an attestation with a non-positive or ambiguous value | Misread eligibility | Dedicated schema plus exact canonical positive value (PD-C3) | — | AT-11 | Tested (stand-in and real WASM) | 004, 006 |
 | T-05a | Token manager replaces the identity verifier or compliance contract | Policy bypassed entirely | Issuer power (SOW p.4); the wiring check fails; monitored events (policy spec §8) | Detection only | AT-12 | Planned | 019 |
-| T-05b | Token manager forced-transfers into a suspended participant [B] | Receipt during suspension | Hook sees `Forced`; **refused** (OQ-F1, policy spec v0.5); forced transfers out remain an issuer power | To confirm with the founder (OQ-F1) | AT-13 | Tested | 007 |
+| T-05b | Token manager forced-transfers into a suspended participant [B] | Receipt during suspension | Hook sees `Forced`; **refused** (OQ-F1, policy spec v0.5); forced transfers out remain an issuer power | Decided by the founder, 2026-12-22 (OQ-F1: refuse) | AT-13 | Tested | 007 |
 | T-06 | Compliance manager removes the module from `Created` or `Transferred`, or substitutes another module [B] | Suspension silently stops on that path (D-4) | Wiring check of both hook lists and module identity (name and WASM hash); negative suspension controls before "usable"; monitoring (policy spec §8) | Detection only | AT-14 | Tested offline (removal of either registration is detected and the negative control then fails); deployment script: Planned (019); Testnet: 009 | 019, 009 |
 
 ### 3.2 Enrollment and authorization
@@ -228,7 +229,7 @@ Sources: the Codex A closure review of 2026-12-15, the independent verification 
 2. The SOW-trusted issuer roles (admin, token manager, compliance manager) are not adversarial, but their actions must be **visible**.
 3. TZID and Attest semantics are as pinned. Upgrades or resets are detected before evidence windows.
 4. Testnet only: all identities are dedicated and disposable; no Mainnet assets.
-5. Suspension (option B) is implemented for internal development and review (v0.4). It is not deployed before written SDF confirmation, SEC-1 (TASK-028) and the wiring check.
+5. Suspension (option B) is accepted internally under FD-Q0 (2026-12-22); written SDF confirmation is pending. FD-DEPLOY (founder, 2026-12-22) allows its deployment **on Stellar Testnet only** (never Mainnet), and only for the commit named by SEC-1 (TASK-028), after the wiring checks (policy spec §8) pass, and under an individual operational authorization for each deployment and transaction. FD-DEPLOY does not authorize any deployment by itself. If SDF requires a different architecture, the Testnet deployment and its evidence are redone.
 6. **Credential continuity** (L-03):
    - The configured Attest source keeps its contract and semantics.
    - An attestation's issuance `timestamp` is immutable.
@@ -238,7 +239,7 @@ Sources: the Codex A closure review of 2026-12-15, the independent verification 
 
 ## 5. Open items for review
 
-1. OQ-F1 (forced transfers into a suspended participant): v0.4 implements **refuse**, as in the feasibility proof. To be confirmed by the founder; SDF context still useful.
+1. OQ-F1 (forced transfers into a suspended participant): **decided** by the founder on 2026-12-22: refuse, as implemented in v0.4. Forced transfers out remain the token manager's power.
 2. Whether the operator should co-sign UID replacements with the wallet. Currently operator-only, because the subject is bound by the attestation.
 3. The monitoring scope during the evidence window: configuration events (interface §8), token and compliance rewiring (policy spec §8), and enrollment events (T-02b, T-14b).
 
@@ -264,6 +265,8 @@ Sources: the Codex A closure review of 2026-12-15, the independent verification 
   - C-02: TTL renewal occurs when the remaining TTL is at or below the threshold (the host compares `current_ttl <= threshold`).
 - **v0.3** (2026-12-15, TASK-005): credential-source threats updated with the verifier evidence; new residual T-11l (order asymmetry). Independent Codex B review: approved; **accepted** with TASK-005 (Q0-independent). T-11l accepted within the grant scope.
 - **v0.3.1** (2026-12-15): TASK-001 status synchronized (§3.7, §3.8, T-15c, T-15d): CR-01 to CR-03 independently resolved; TASK-001 accepted and committed at `a8e0b2daedcad62026f5826721e9bdfd084ad95e`; SEC-0 approved for the C and P stacks at that commit; TASK-024 and TASK-013 qualifications outstanding; deployment not authorized. No threat, control or test changes.
+- **v0.4** (2026-12-22, TASK-007): suspension threats and AT rows after the option-B implementation. Independent review: PASS. **Accepted** internally by the founder with `392b0ca`.
+- **v0.4.1** (2026-12-22): documentation only. Status labels, OQ-F1 decided, assumption 5 restated for FD-DEPLOY. §3.7 and §3.8 stay the TASK-001 record of 2026-12-15. No threat, control or test changes.
 
 ## 7. Abuse-test traceability (AT-01 to AT-37)
 
